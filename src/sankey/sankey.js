@@ -12,9 +12,17 @@ const svg = d3.select("#chart-sankey").append("svg")
 const sankey = d3.sankey()
     .nodeWidth(15)
     .nodePadding(10)
+    // Months in calendar order (so seasons read top to bottom); disaster types by size.
+    // Without this, d3-sankey sorts every column by size.
+    .nodeSort((a, b) => {
+        const ia = monthOrder.indexOf(a.name), ib = monthOrder.indexOf(b.name);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        return b.value - a.value;
+    })
     .extent([[1, 1], [width - 1, height - 5]]);
 
-const color = d3.scaleOrdinal(d3.schemeCategory10);
+// Shared colours (src/palette.js): disaster types coloured, months neutral
+const color = name => monthOrder.includes(name) ? DisasterPalette.neutral : DisasterPalette.type(name);
 
 // Tooltip
 const tooltip = d3.select("#tooltip-sankey");
@@ -33,7 +41,7 @@ function updateChart() {
 
     const selectedHemisphere = document.querySelector('input[name="hemisphere"]:checked').value;
 
-    d3.csv("src/sankey/disasters.csv").then(data => {
+    DataCache.csv("src/sankey/disasters.csv").then(data => {
         data = data.filter(d => selectedDisasters.includes(d["Disaster Type"]) && d["Hemisphere"] === selectedHemisphere);
 
         const graph = {nodes: [], links: []};
@@ -84,22 +92,29 @@ function updateChart() {
         const link = svg.append("g")
             .attr("class", "links")
             .attr("fill", "none")
-            .attr("stroke", "#000")
-            .attr("stroke-opacity", 0.2)
+            .attr("stroke-opacity", 0.35)
             .selectAll("path")
             .data(graph.links)
             .enter().append("path")
             .attr("d", d3.sankeyLinkHorizontal())
+            .attr("stroke", d => color(d.source.name))  // links take the colour of their disaster type
             .attr("stroke-width", d => Math.max(1, d.width))
             .on("mouseover", (event, d) => {
+                d3.select(event.currentTarget).attr("stroke-opacity", 0.75);
                 tooltip.transition()
                        .duration(200)
-                       .style("opacity", .9);
-                tooltip.html(`${d.source.name} → ${d.target.name}<br>Occurrences: ${d.value}`)
+                       .style("opacity", 1);
+                tooltip.html(ChartTooltip.html({
+                           color: color(d.source.name),
+                           title: `${d.source.name} → ${d.target.name}`,
+                           value: ChartTooltip.number(d.value),
+                           valueLabel: "Occurrences",
+                       }))
                        .style("left", (event.pageX + 5) + "px")
                        .style("top", (event.pageY - 28) + "px");
             })
-            .on("mouseout", d => {
+            .on("mouseout", event => {
+                d3.select(event.currentTarget).attr("stroke-opacity", null);
                 tooltip.transition()
                        .duration(500)
                        .style("opacity", 0);
@@ -118,7 +133,7 @@ function updateChart() {
             .attr("y", d => d.y0)
             .attr("height", d => d.y1 - d.y0)
             .attr("width", d => d.x1 - d.x0)
-            .attr("fill", d => color(d.name.replace(/ .*/, "")))
+            .attr("fill", d => color(d.name))
             .attr("stroke", "#000");
 
         node.append("text")

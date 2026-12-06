@@ -16,15 +16,8 @@ d3.json('src/bubble/disasters.json').then(data => {
     const y = d3.scaleLog().range([height, 0]).base(10).domain([1, 227290.0]); // Adjusted y domain
     const z = d3.scaleLog().range([5, 70]).base(10).domain([1, 293662685.0]); // Adjusted z domain
 
-    const disasterColors = {
-        'Earthquake': 'brown',
-        'Flood': 'blue',
-        'Storm': 'gray',
-        'Drought': 'yellow',
-        'Wildfire': 'red',
-        'Volcanic activity': 'orange',
-        'Extreme temperature': 'purple',
-    };
+    // Colours per disaster type, shared with the other charts (src/palette.js)
+    const disasterColor = type => DisasterPalette.type(type);
 
     const xAxis = d3.axisBottom(x).ticks(10, d3.format(",d")); // Increased number of ticks
     const yAxis = d3.axisLeft(y).ticks(10, d3.format(",d"));
@@ -61,18 +54,8 @@ d3.json('src/bubble/disasters.json').then(data => {
                         .attr("y", height / 2)
                         .text("1980");
 
-    const tooltip = d3.select("body").append("div")   
-                      .attr("class", "tooltip")               
-                      .style("position", "absolute")
-                      .style("text-align", "center")
-                      .style("width", "120px")
-                      .style("height", "auto")
-                      .style("padding", "5px")
-                      .style("font", "12px sans-serif")
-                      .style("background", "lightsteelblue")
-                      .style("border", "0px")
-                      .style("border-radius", "8px")
-                      .style("pointer-events", "none")
+    const tooltip = d3.select("body").append("div")
+                      .attr("class", "tooltip chart-tooltip")  // shared tooltip style (style.css)
                       .style("opacity", 0);
 
     function parseData(data) {
@@ -115,7 +98,7 @@ d3.json('src/bubble/disasters.json').then(data => {
         const legendContent = d3.select("#legend-content");
         disasterTypes.forEach(type => {
             legendContent.append("div")
-                         .html(`<span class="legend-color" style="background-color: ${disasterColors[type]}; opacity: 0.8;"></span>${type}`);
+                         .html(`<span class="legend-color" style="background-color: ${disasterColor(type)}; opacity: 0.8;"></span>${type}`);
         });
     }
 
@@ -148,7 +131,7 @@ d3.json('src/bubble/disasters.json').then(data => {
                .attr("cx", d => x(d.damage))
                .attr("cy", d => y(d.deaths))
                .attr("r", d => z(d.affected))
-               .style("fill", d => disasterColors[d.type] || 'black')
+               .style("fill", d => disasterColor(d.type))
                .style("fill-opacity", 0.8) // Make the fill semi-transparent
                .style("stroke", "#000") // Add stroke to the bubbles
                .style("stroke-width", 1) // Set stroke width
@@ -157,10 +140,17 @@ d3.json('src/bubble/disasters.json').then(data => {
                    tooltip.transition()        
                           .duration(200)      
                           .style("opacity", .9);      
-                   tooltip.html(`<strong>Type:</strong> ${d.type}<br>
-                                 <strong>Damage:</strong> $${(d.damage - 1).toLocaleString()}<br>
-                                 <strong>Deaths:</strong> ${(d.deaths - 1).toLocaleString()}<br>
-                                 <strong>Affected:</strong> ${(d.affected - 1).toLocaleString()}`)  
+                   // values are stored +1 for the log scales; damage is in '000 US$
+                   tooltip.html(ChartTooltip.html({
+                       color: disasterColor(d.type),
+                       title: d.type,
+                       value: ChartTooltip.number(d.deaths - 1),
+                       valueLabel: "Total deaths",
+                       rows: [
+                           ["Economic damage", ChartTooltip.thousandsUsd(d.damage - 1)],
+                           ["People affected", ChartTooltip.number(d.affected - 1)],
+                       ],
+                   }))
                           .style("left", (event.pageX + 10) + "px")     
                           .style("top", (event.pageY - 28) + "px");    
                })
@@ -179,7 +169,7 @@ d3.json('src/bubble/disasters.json').then(data => {
                .attr("cx", d => x(d.damage))
                .attr("cy", d => y(d.deaths))
                .attr("r", d => z(d.affected))
-               .style("fill", d => disasterColors[d.type] || 'black')
+               .style("fill", d => disasterColor(d.type))
                .style("fill-opacity", 0.8) // Make the fill semi-transparent
                .style("stroke", "#000") // Add stroke to the bubbles
                .style("stroke-width", 1); // Set stroke width

@@ -49,7 +49,7 @@ class World_Map {
 
     async loadData() {
         try {
-            const data = await d3.csv(this.data_file);
+            const data = await DataCache.csv(this.data_file);
             this.processData(data);
         } catch (error) {
             console.error("Failed to load or process data: ", error);
@@ -84,7 +84,7 @@ class World_Map {
     
     async fetchMapAndDraw() {
         try {
-            const mapData = await d3.json(this.map_file);
+            const mapData = await DataCache.json(this.map_file);
             this.map = mapData;
             this.drawMap();
         } catch (error) {
@@ -96,6 +96,7 @@ class World_Map {
         this.mapGroup.selectAll("path").remove();  // Clear existing paths
         const countries = topojson.feature(this.map, this.map.objects.countries).features;
         const colorScale = this.getColorScale();
+        this.colorScale = colorScale;
 
         // Country paths
         this.mapGroup.selectAll("path")
@@ -114,24 +115,12 @@ class World_Map {
     getColorScale() {
         const maxPercentage = d3.max(Array.from(this.dataMap.values(), value => +value));  // Ensure values are numbers
         
-        // Define color ranges for each type of disaster
-        const colorSchemes = {
-            "Meteorological": d3.interpolateBlues,
-            "Hydrological": d3.interpolateYlGnBu,
-            "Biological": d3.interpolateGreens, //yess
-            "Geophysical": d3.interpolateReds, // yesss
-            "Climatological": d3.interpolateYlOrBr, //yes
-            "Industrial accident": d3.interpolateOrRd, //yes
-            "Miscellaneous accident": d3.interpolatePurples, //yes
-            "Transport": d3.interpolateBuPu//interpolateYlOrRd  
-        };
-
-        // Choose the appropriate color scale based on the current view mode
-        if (this.currentViewMode === 'disasterType' && colorSchemes.hasOwnProperty(this.currentMetric)) {
-            return d3.scaleSequentialLog(colorSchemes[this.currentMetric]).domain([1, maxPercentage]);
+        // Subgroup view: a light-to-dark ramp in that subgroup's colour (shared palette, src/palette.js).
+        // Aid view: one neutral single-hue ramp, since it shows "how much", not a disaster category.
+        if (this.currentViewMode === 'disasterType') {
+            return d3.scaleSequentialLog(DisasterPalette.ramp(this.currentMetric)).domain([1, maxPercentage]);
         } else {
-            return d3.scaleSequentialLog(d3.interpolateLab("steelblue", "brown"))
-                .domain([1, maxPercentage]);
+            return d3.scaleSequentialLog(DisasterPalette.neutralRamp).domain([1, maxPercentage]);
         }
 
     }
@@ -140,7 +129,7 @@ class World_Map {
     getCountryColor(d, colorScale) {
         const percentage = this.dataMap.get(d.properties.name);
         if (percentage === undefined) {
-            return "black"; // No information available
+            return "url(#nodata-hatch)"; // No information available: hatched, so it never reads as a value
         } else if (+percentage === 0) {
             return "#ccc"; // Percentage is zero
         } else {
@@ -158,12 +147,16 @@ class World_Map {
             .attr("stroke", "#f00")
             .attr("stroke-width", 1.5);
     
+        const selectId = this.currentViewMode === 'category' ? 'categorySelect' : 'disasterTypeSelect';
+        const select = document.getElementById(selectId);
         this.tooltip
-            .html(
-                `<strong>Country:</strong> ${countryName}<br>` +
-                `<strong>Percentage:</strong> ${percentage ? percentage + "%" : "No data"}<br>` +
-                `<strong>Total Disasters:</strong> ${totalDisasters}`
-            )
+            .html(ChartTooltip.html({
+                color: percentage === undefined ? null : this.getCountryColor(d, this.colorScale),
+                title: countryName,
+                value: percentage !== undefined ? `${percentage}%` : "No data",
+                valueLabel: select.options[select.selectedIndex].text,
+                rows: [["Total disasters", totalDisasters]],
+            }))
         .style("left", (event.pageX + 10) + "px")
         .style("top", (event.pageY + 10) + "px")
         .style("opacity", 1)
@@ -202,6 +195,17 @@ class World_Map {
     
         // Setup the SVG gradient for the legend
         const defs = this.svg.append("defs");
+
+        // Hatch pattern for countries without data (see getCountryColor)
+        const hatch = defs.append("pattern")
+            .attr("id", "nodata-hatch")
+            .attr("patternUnits", "userSpaceOnUse")
+            .attr("width", 5)
+            .attr("height", 5)
+            .attr("patternTransform", "rotate(45)");
+        hatch.append("rect").attr("width", 5).attr("height", 5).attr("fill", "#f4f4f4");
+        hatch.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 5)
+            .attr("stroke", "#b0b0b0").attr("stroke-width", 1.5);
         const gradient = defs.append("linearGradient")
             .attr("id", "legend-gradient")
             .attr("x1", "0%")
@@ -221,17 +225,41 @@ class World_Map {
             .attr("class", "legend")
             .attr("transform", `translate(${this.svg_width - legendWidth -15}, ${this.svg_height - legendHeight - 20})`);
 
+        // Keys for the two special fills, left of the colour bar
+        const keysWidth = 130;
+        const keys = [
+            { label: "No data", fill: "url(#nodata-hatch)", x: -keysWidth },
+            { label: "0%", fill: "#ccc", x: -keysWidth + 74 },
+        ];
+
         // Append a background rectangle to the legend
         legend.append("rect")
             .attr("class", "legend-background")
-            .attr("x", -legendPadding)
+            .attr("x", -legendPadding - keysWidth)
             .attr("y", -legendPadding)
-            .attr("width", legendWidth + 2 * legendPadding)
+            .attr("width", legendWidth + 2 * legendPadding + keysWidth)
             .attr("height", legendHeight + 2 * legendPadding)
             .attr("rx", 5) // Rounded corners
             .attr("ry", 5) // Rounded corners
             .style("fill", "#fff")
             .style("opacity", 0.7);
+
+        keys.forEach(key => {
+            legend.append("rect")
+                .attr("x", key.x)
+                .attr("y", 0)
+                .attr("width", 14)
+                .attr("height", legendHeight)
+                .attr("stroke", "#999")
+                .attr("stroke-width", 0.5)
+                .style("fill", key.fill);
+            legend.append("text")
+                .attr("x", key.x + 19)
+                .attr("y", legendHeight / 2)
+                .attr("dy", "0.35em")
+                .style("font-size", "11px")
+                .text(key.label);
+        });
 
         // Append the legend bar
         legend.append("rect")

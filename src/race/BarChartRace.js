@@ -30,7 +30,7 @@ class BarChartRace {
       if (this.yVariable == 'Disaster Subtype') {
         this.hueVariable = 'Disaster Subgroup';
       } else if (this.yVariable == 'Country') {
-        this.hueVariable = 'Subregion';
+        this.hueVariable = 'Region'; // continents: 5 colours that can be told apart
       }
 
       this.isPlaying = true;  // Play/Pause flag
@@ -75,20 +75,18 @@ class BarChartRace {
       this.createLegend(this.svg); // Add this line to create the legend
 
       this.tooltip = d3.select(this.container).append("div")
-          .attr("class", "tooltip")
-          .style("position", "absolute")
-          .style("background-color", "white")
-          .style("padding", "5px")
-          .style("border", "1px solid #ccc")
-          .style("border-radius", "4px")
-          .style("pointer-events", "none")
+          .attr("class", "tooltip chart-tooltip")  // shared tooltip style (style.css)
           .style("opacity", 0);
 
-      this.runChart();
+      if (this.isPlaying) {
+        this.runChart();
+      } else {
+        this.renderFrame(this.currentKeyframe); // paused (e.g. on page load): show the first year
+      }
   }
 
   async preProcessCsvData(csvUrl) {
-    let data = await d3.csv(csvUrl);
+    let data = await DataCache.csv(csvUrl);
   
     // Filtering data based on conditions
     if (this.onlyNonHistoric) {
@@ -165,37 +163,10 @@ class BarChartRace {
   }
 
   getColorScale(data) {
-      let scale
-      if (this.hueVariable == 'Disaster Subgroup') {
-        scale = d3.scaleOrdinal(d3.schemeTableau10);
-      } else if (this.hueVariable === 'Subregion') {
-        const customColors = ["#a35ac7",
-        "#5fbe50",
-        "#d3479a",
-        "#539141",
-        "#686cc5",
-        "#a9b64b",
-        "#cf87c1",
-        "#d99d36",
-        "#5e99d3",
-        "#c7572a",
-        "#54c3a8",
-        "#d53f53",
-        "#3a8961",
-        "#a34967",
-        "#72752e",
-        "#dd8071",
-        "#ae7f45"];
-        
-        scale = d3.scaleOrdinal(customColors);
-      }
-      
-      if (data.some(d => d.category !== undefined)) {
-          const categoryByName = new Map(data.map(d => [d.name, d.category]));
-          scale.domain(Array.from(categoryByName.values()));
-          return d => scale(categoryByName.get(d.name));
-      }
-      return d => scale(d.name);
+      // Shared colours (src/palette.js): disaster subgroups, or continents for countries
+      const scale = this.hueVariable === 'Region' ? DisasterPalette.region : DisasterPalette.subgroup;
+      const categoryByName = new Map(data.map(d => [d.name, d.category]));
+      return d => scale(d.category !== undefined ? d.category : categoryByName.get(d.name));
   }
 
   getKeyframes() {
@@ -361,6 +332,7 @@ class BarChartRace {
   }
 
   async runChart() {
+    if (!this.keyframes) return; // data still loading: initChart starts the race once it is ready
     while (this.isPlaying && this.currentKeyframe < this.keyframes.length) {
         const keyframe = this.keyframes[this.currentKeyframe];
         const transition = this.svg.transition()
@@ -379,6 +351,17 @@ class BarChartRace {
         this.currentKeyframe++;
     }
   }
+  // Draw one keyframe immediately, without animating or advancing.
+  renderFrame(index) {
+    const keyframe = this.keyframes[index];
+    const transition = this.svg.transition().duration(0);
+    this.x.domain([0, keyframe[1][0].value]);
+    this.updateAxis(keyframe, transition);
+    this.updateBars(keyframe, transition);
+    this.updateLabels(keyframe, transition);
+    this.updateTicker(keyframe, transition);
+  }
+
   start() {
     this.isPlaying = true;
     this.runChart();
@@ -440,17 +423,18 @@ class BarChartRace {
   }
 
   showTooltip(event, d) {
-    const tooltipColor = this.color(d);
-    // Convert tooltipColor to RGBA with lower opacity
-    const rgbColor = d3.color(tooltipColor).rgb();
-    const rgbaColor = `rgba(${rgbColor.r}, ${rgbColor.g}, ${rgbColor.b}, 0.6)`; // 0.8 for 80% opacity
-
+    const select = document.getElementById('xVariable');
+    const isMoney = this.xVariable.includes("US$");
     this.tooltip
         .style("opacity", 1)
-        .html(`${d.name}<br>${d3.format(",")(d.value)}`)
+        .html(ChartTooltip.html({
+          color: this.color(d),
+          title: d.name,
+          value: isMoney ? ChartTooltip.thousandsUsd(d.value) : ChartTooltip.number(Math.round(d.value)),
+          valueLabel: select.options[select.selectedIndex].text,
+        }))
         .style("left", `${event.pageX + 10}px`)
-        .style("top", `${event.pageY - 28}px`)
-        .style("background-color", rgbaColor);
+        .style("top", `${event.pageY - 28}px`);
   }
 
   // moveTooltip(event, d, value) {

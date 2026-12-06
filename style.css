@@ -101,6 +101,7 @@ h3 {
 /* Long-form text */
 #description > p,
 #description > ul,
+#help > p,
 .viz > p {
     font-size: 1.0625rem;
     line-height: 1.7;
@@ -110,6 +111,7 @@ h3 {
 /* Reading column: headings and text sit in a centred column,
    the chart panels below them use the full content width. */
 #description > *,
+#help > *,
 #visualizations > h2,
 .viz > h3,
 .viz > p {
@@ -466,6 +468,69 @@ section + section {
     width: auto;
 }
 
+/* ---------- Chart tooltips (one style for every chart, see src/tooltip.js) ---------- */
+.chart-tooltip {
+    position: absolute;
+    z-index: 1100;
+    min-width: 150px;
+    max-width: 280px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+    text-align: left;
+    pointer-events: none;
+}
+
+.chart-tooltip .tt-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.chart-tooltip .tt-key {
+    flex: none;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.chart-tooltip .tt-value {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip .tt-rows {
+    display: grid;
+    gap: 3px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.chart-tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.chart-tooltip .tt-row span:last-child {
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Spike map ---------- */
 #main-container_spike {
     display: flex;
@@ -506,7 +571,27 @@ section + section {
 
 /* The legend SVGs draw outside their own boxes: reserve that room. */
 #main-container_spike #colorLegend {
-    height: 250px;
+    height: 262px;
+}
+
+/* Click-to-highlight legend entries (spike map) */
+#main-container_spike #colorLegend .legend-entry {
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+#main-container_spike #colorLegend .legend-entry:focus {
+    outline: none;
+}
+
+#main-container_spike #colorLegend .legend-entry:focus-visible .legend-hit {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+}
+
+#main-container_spike #colorLegend .legend-hint {
+    font-size: 11px;
+    fill: var(--muted);
 }
 
 #main-container_spike #sizeLegend {
@@ -530,18 +615,9 @@ section + section {
 
 /* Shared tooltip of the spike map and the choropleth (body level, see index.html) */
 #tooltip {
-    position: absolute;
-    text-align: left;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    padding: 10px;
-    font-size: 12px;
-    pointer-events: none;
     opacity: 0;
-    transition: opacity 0.3s ease-in-out;
-    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
     visibility: hidden; /* Initially hidden */
+    transition: opacity 0.2s ease-in-out;
 }
 
 /* ---------- Bubble chart ---------- */
@@ -790,16 +866,6 @@ section + section {
 }
 
 #sankey-diagram #tooltip-sankey {
-    position: absolute;
-    text-align: center;
-    width: auto;
-    height: auto;
-    padding: 5px;
-    font: 12px sans-serif;
-    background: lightsteelblue;
-    border: 0px;
-    border-radius: 8px;
-    pointer-events: none;
     opacity: 0;
 }
 
@@ -879,6 +945,46 @@ section + section {
 #main-container_choropleth label {
     margin: 5px;
     font-weight: bold; /* Make labels bold for better readability */
+}
+
+/* ---------- How to help ---------- */
+#help > p {
+    margin-bottom: 1em;
+}
+
+#help .help-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 1.5em;
+    margin-bottom: 1.25em;
+    list-style: none;
+}
+
+#help .help-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+#help .help-list a {
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+#help .help-list span {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+#help > p.help-note {
+    font-size: 0.875rem;
+    color: var(--muted);
 }
 
 /* ---------- Team ---------- */
@@ -1033,6 +1139,10 @@ footer a {
 
     #bubble .legend {
         flex: none;
+    }
+
+    #help .help-list {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .race-panel .field,

@@ -34,13 +34,18 @@ class SpikeMap {
             this.mapGroup = this.svg.append("g").attr("class", "map");
             this.spikesGroup = this.svg.append("g").attr("class", "spikes");
 
-            // Define a color scale for different subgroups
-            this.colorScale = d3.scaleOrdinal(d3.schemeCategory10);
+            // Colours per disaster subgroup, shared with the other charts (src/palette.js)
+            this.colorScale = DisasterPalette.subgroup;
 
             this.svg.call(d3.zoom()
                 .scaleExtent([1, 7]) // Limit zooming out to 1x and zooming in to #x
                 .translateExtent([[0, 0], [this.svg_width, this.svg_height ]]) // Limit panning to the dimensions of the SVG
                 .on('zoom', event => this.zoomed(event)));
+
+            // Tap support (see handleTap)
+            this.svg
+                .on('pointerdown.tap', event => { this.lastPointerType = event.pointerType; })
+                .on('click.tap', event => this.handleTap(event));
 
             // Apply a small translation to move the map slightly to the left
             //this.mapGroup.attr("transform", "translate(-100, 0)");
@@ -51,6 +56,7 @@ class SpikeMap {
     }
 
     zoomed(event) {
+        this.transform = event.transform;
         this.mapGroup.attr('transform', event.transform);
         this.spikesGroup.attr('transform', event.transform);
         this.updateLegendValues(event.transform.k);
@@ -59,8 +65,8 @@ class SpikeMap {
     async loadData() {
         try {
             const [mapData, data] = await Promise.all([
-                d3.json(this.map_file),
-                d3.csv(this.data_file)
+                DataCache.json(this.map_file),
+                DataCache.csv(this.data_file)
             ]);
             this.map = mapData;
             this.rawData = data.filter(d => 
@@ -79,7 +85,7 @@ class SpikeMap {
     processData() {
         this.data = this.rawData
             .filter(d => !isNaN(+d[this.currentMagnitude]))  // Check if the current attribute is a valid number
-            .map(d => this.formatData(d));
+            .map(d => this.formatData({ ...d }));  // copy: the rows are shared with other charts
     }
 
     formatData(d) {
@@ -137,29 +143,72 @@ class SpikeMap {
             .attr("stroke", d => this.colorScale(d.subgroup))
             .attr("stroke-width", 0.5)
             .attr("transform", d => `translate(${this.projection([d.longitude, d.latitude])})`)
-            .on("mouseover", (event, d) => {
-                this.tooltip.html(
-                    `<strong>Country:</strong> ${d.country}<br>
-                    <strong>Disaster Type:</strong> ${d.type}<br>
-                    <strong>${this.currentMagnitude}:</strong> ${d.magnitude.toLocaleString()}<br>
-                    <strong>Date:</strong> ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>
-                    <strong>Event Name:</strong> ${d.name}<br>
-                    `
-                )
-                .style("left", (event.pageX + 10) + "px")  // Slightly offset from cursor
-                .style("top", (event.pageY + 10) + "px")
-                .style("opacity", 1)  // Make visible
-                .style("visibility", "visible");  // Ensure it's visible
-            })
+            .attr("opacity", d => this.isHighlighted(d) ? 1 : 0.07)
+            .on("mouseover", (event, d) => this.showTooltip(event, d))
             .on("mousemove", (event) => {
                 this.tooltip
                     .style("left", (event.pageX + 10) + "px")
                     .style("top", (event.pageY + 10) + "px");
             })
-            .on("mouseout", () => {
-                this.tooltip.style("opacity", 0)
-                    .style("visibility", "hidden");
-            });
+            .on("mouseout", () => this.hideTooltip());
+    }
+
+    // Legend click-to-highlight: one subgroup at full strength, the others faded.
+    isHighlighted(d) {
+        return !this.highlight || d.subgroup === this.highlight;
+    }
+
+    toggleHighlight(subgroup) {
+        this.highlight = this.highlight === subgroup ? null : subgroup;
+        this.spikesGroup.selectAll("path").attr("opacity", d => this.isHighlighted(d) ? 1 : 0.07);
+        d3.select('#colorLegend').selectAll('g.legend-entry')
+            .attr("opacity", d => !this.highlight || d === this.highlight ? 1 : 0.35)
+            .attr("aria-pressed", d => d === this.highlight);
+        if (this.highlight) this.hideTooltip();
+    }
+
+    showTooltip(event, d) {
+        if (!this.isHighlighted(d)) return;
+        const select = document.getElementById('magnitudeSelect');
+        const isMoney = this.currentMagnitude.includes("US$");
+        this.tooltip.html(ChartTooltip.html({
+            color: this.colorScale(d.subgroup),
+            title: `${d.type} · ${d.country}`,
+            value: isMoney ? ChartTooltip.thousandsUsd(d.magnitude) : ChartTooltip.number(d.magnitude),
+            valueLabel: select.options[select.selectedIndex].text,
+            rows: [
+                ["Date", d3.timeFormat("%Y-%m-%d")(d.date)],
+                ["Event name", d.name],
+            ],
+        }))
+        .style("left", (event.pageX + 10) + "px")  // Slightly offset from cursor
+        .style("top", (event.pageY + 10) + "px")
+        .style("opacity", 1)  // Make visible
+        .style("visibility", "visible");  // Ensure it's visible
+    }
+
+    hideTooltip() {
+        this.tooltip.style("opacity", 0)
+            .style("visibility", "hidden");
+    }
+
+    // Touch screens: spikes are too thin to tap, so a tap shows the spike closest to
+    // the finger (within about a fingertip), or hides the tooltip if none is close.
+    handleTap(event) {
+        if (this.lastPointerType !== 'touch' || !this.data) return; // mouse users hover the spikes
+        const transform = this.transform || d3.zoomIdentity;
+        const [mx, my] = transform.invert(d3.pointer(event, this.svg.node()));
+        const reach = 24 / transform.k;
+        let best = null, bestDist = reach * reach;
+        this.spikesGroup.selectAll("path").each(d => {
+            if (!this.isHighlighted(d)) return;
+            const [x, y] = this.projection([d.longitude, d.latitude]);
+            const top = y - this.sizeScale(d.magnitude);
+            const dy = my < top ? top - my : my > y ? my - y : 0; // distance to the spike, base to tip
+            const dist = (mx - x) ** 2 + dy ** 2;
+            if (dist < bestDist) { bestDist = dist; best = d; }
+        });
+        if (best) this.showTooltip(event, best); else this.hideTooltip();
     }
 
     getSpikePath(d,width = 1.5) {
@@ -176,7 +225,10 @@ class SpikeMap {
         colorLegendContainer.selectAll('*').remove();
     
         const svg = colorLegendContainer.append('svg');
-        const subgroups = Array.from(new Set(this.data.map(d => d.subgroup)));  // Unique values using Set
+        // Same order as everywhere else: natural subgroups first, then technological
+        const present = new Set(this.data.map(d => d.subgroup));
+        const subgroups = DisasterPalette.subgroupOrder.filter(s => present.has(s))
+            .concat([...present].filter(s => !DisasterPalette.subgroupOrder.includes(s)));
 
         // Adding a title to the color legend
         svg.append('text')
@@ -185,13 +237,35 @@ class SpikeMap {
             .style('font-weight', 'bold')
             .text('Disaster Subgroups');
 
+        svg.append('text')
+            .attr('class', 'legend-hint')
+            .attr('x', 0)
+            .attr('y', 38)
+            .text('Click a subgroup to highlight it');
+
         const legend = svg.selectAll('g.legend-entry')
             .data(subgroups)
             .enter()
             .append('g')
             .attr('class', 'legend-entry')
-            .attr('transform', (d, i) => `translate(0, ${i * 25 + 40})`);  // Offset by 40 to account for title
+            .attr('transform', (d, i) => `translate(0, ${i * 25 + 52})`)  // Offset to account for title and hint
+            .attr('tabindex', 0)
+            .attr('role', 'button')
+            .attr('aria-pressed', d => d === this.highlight)
+            .attr('opacity', d => !this.highlight || d === this.highlight ? 1 : 0.35)
+            .on('click', (event, d) => this.toggleHighlight(d))
+            .on('keydown', (event, d) => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.toggleHighlight(d); }
+            });
     
+        legend.append('rect')
+            .attr('class', 'legend-hit')
+            .attr('x', -4)
+            .attr('y', -2)
+            .attr('width', 210)
+            .attr('height', 24)
+            .attr('fill', 'transparent');
+
         legend.append('rect')
             .attr('width', 20)
             .attr('height', 20)
