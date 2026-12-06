@@ -1,233 +1,517 @@
-/* General Reset and Basic Styling */
+/* ==========================================================================
+   Disaster Class: page styles
+   --------------------------------------------------------------------------
+   Note for anyone editing: the charts position their tooltips with
+   event.pageX / pageY, and some tooltips live inside the chart containers.
+   Do NOT give sections, panels or <main> a position, transform, filter or
+   contain value, or tooltips will be offset from the cursor.
+   ========================================================================== */
+
+/* ---------- Tokens ---------- */
+:root {
+    --bg: #f6f5f2;          /* page canvas, warm off-white */
+    --bg-sunken: #eeece7;   /* callouts, footer */
+    --panel: #ffffff;       /* chart panels: charts keep a white background */
+    --ink: #1c1c1c;         /* text, accents, selected states */
+    --ink-soft: #2e2d2a;    /* long-form text */
+    --muted: #5c5a56;       /* secondary text */
+    --line: #dcd9d3;        /* hairlines */
+    --line-strong: #b9b5ad; /* control borders */
+
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+
+    --content: 1280px;      /* charts, nav, footer */
+    --measure: 920px;       /* centred reading column for headings and text */
+    --gutter: clamp(16px, 4vw, 40px);
+    --radius: 10px;
+    --nav-h: 56px;
+}
+
+/* ---------- Reset & base ---------- */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: Arial, sans-serif;
 }
 
 body {
-    background-color: #f4f4f9;
-    color: #333;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
-}
-
-a {
-    color: #0275d8;
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
-
-/* Navigation Styles */
-nav {
-    position: sticky;
-    top: 0;
-    background-color: #004d99;  /* Vibrant blue background */
-    color: #ffffff;  /* White text for contrast */
-    z-index: 1000;
-    border-bottom: 1px solid #ccc;
-    padding: 5px 0;  /* Reduced padding for a tighter look */
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);  /* Subtle shadow for depth */
-}
-
-nav ul {
-    display: flex;
-    justify-content: center;  /* Center links horizontally */
-    padding: 0;
-    margin: 0 auto;  /* Centering the navigation */
-    list-style: none; /* Add this line */
-}
-
-nav ul li {
-    margin: 0 10px;  /* Space between items */
-    position: relative; /* Add for dropdown */
-}
-
-nav ul li a {
-    font-size: 0.9rem;  /* Slightly smaller font size */
-    color: inherit;  /* Inherits color from nav */
-    padding: 5px 10px;  /* Padding around links */
-    transition: background-color 0.3s;  /* Smooth transition for hover effect */
-}
-
-nav ul li a:hover {
-    background-color: #003366;  /* Darker blue on hover and active */
-}
-
-/* Dropdown styles */
-nav ul li .dropdown-content {
-    display: none;
-    position: absolute;
-    background-color: #004d99;
-    min-width: 160px;
-    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-    z-index: 1;
-}
-
-nav ul li .dropdown-content li {
-    display: block;
-    text-align: left;
-}
-
-nav ul li .dropdown-content li a {
-    color: white;
-    padding: 12px 16px;
-    text-decoration: none;
-    display: block;
-}
-
-nav ul li .dropdown-content li a:hover {
-    background-color: #003366;
-}
-
-nav ul li:hover .dropdown-content {
-    display: block;
-}
-
-/* Header */
-header.title-row {
-    background-color: #333;
-    color: #fff;
-    padding: 20px 10px;
-    text-align: center;
-}
-
-header.title-row h1 {
-    margin: 0;
-}
-
-/* Main Content */
-main.width-limited {
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 20px;
-    background-color: #fff;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-
-section {
-    margin-bottom: 20px;
-}
-
-h2, h3 {
-    color: #333;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 p {
     margin-bottom: 10px;
 }
 
-ul {
-    margin: 20px;
-    padding-left: 20px;
+a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
 }
 
-/* Footer */
-footer {
-    text-align: center;
-    padding: 20px 10px;
-    background-color: #333;
-    color: white;
+a:hover {
+    text-decoration-color: var(--ink);
 }
 
-#team {
-    margin-top: 50px; /* Adjust the size as needed */
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--ink);
+    color: #fff;
+}
+
+/* ---------- Typography ---------- */
+h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+h2 {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.35rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+}
+
+h3 {
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.6rem);
+    line-height: 1.25;
+    margin-bottom: 0.9rem;
+}
+
+#description > h3 {
+    margin-top: 2.25rem;
+}
+
+/* Long-form text */
+#description > p,
+#description > ul,
+.viz > p {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+}
+
+/* Reading column: headings and text sit in a centred column,
+   the chart panels below them use the full content width. */
+#description > *,
+#visualizations > h2,
+.viz > h3,
+.viz > p {
+    max-width: var(--measure);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#description > p,
+.viz > p {
+    margin-bottom: 1em;
+}
+
+#description > ul {
+    margin-bottom: 1em;
+    padding-left: 1.25em;
+}
+
+#description > ul li {
+    margin-bottom: 0.3em;
+    padding-left: 0.25em;
+}
+
+#description > ul li::marker {
+    color: var(--muted);
+}
+
+strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* "Important Note" paragraphs */
+.viz > p.note {
+    background: var(--bg-sunken);
+    border-left: 3px solid var(--ink);
+    border-radius: 0 6px 6px 0;
+    padding: 0.85em 1.1em;
+    font-size: 1rem;
+    margin-top: 1.5em;
+}
+
+/* ---------- Navigation ---------- */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: rgba(246, 245, 242, 0.92);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line);
+}
+
+nav > ul {
     display: flex;
-    flex-direction: column; /* Organizes the title and member container vertically */
-    padding: 20px;
-    width: 100%; /* Full width of the container */
+    align-items: center;
+    gap: 4px;
+    max-width: var(--content);
+    height: var(--nav-h);
+    margin: 0 auto;
+    padding: 0 calc(var(--gutter) - 12px);
+    list-style: none;
 }
 
-.members-container {
-    display: flex;
-    justify-content: space-around; /* Space out the members equally */
-    width: 100%; /* Full width to contain all members horizontally */
+nav ul li {
+    position: relative;
+    list-style: none;
 }
 
-.member {
-    flex-basis: 30%; /* Each member takes up 30% of the flex container */
-    text-align: center; /* Centering the text and image */
-    padding: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* Adds visual depth */
-    border-radius: 10px; /* Rounded corners for the containers */
-    overflow: hidden; /* Ensures content fits within the borders */
+nav ul li a {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s, background-color 0.2s;
 }
 
-.member img {
-    width: 100%; /* Responsive image width */
-    height: auto; /* Maintain aspect ratio */
-    border-radius: 50%; /* Circular images */
-    margin-bottom: 10px; /* Space between image and text */
-    object-fit: cover; /* Ensures the images cover the area without being distorted */
-    aspect-ratio: 1; /* Keeps the images circular, adjust as necessary */
+nav ul li a:hover {
+    color: var(--ink);
+    background-color: rgba(28, 28, 28, 0.05);
 }
 
-.member h3 {
+/* chevron on the dropdown trigger (decorative) */
+nav .dropdown > a::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 8px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-3px) rotate(45deg);
+}
+
+nav ul li .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background-color: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    z-index: 1;
+}
+
+nav ul li .dropdown-content li a {
+    color: var(--ink);
+    padding: 8px 12px;
+}
+
+nav ul li .dropdown-content li a:hover {
+    background-color: var(--bg);
+}
+
+nav ul li.dropdown:hover > .dropdown-content,
+nav ul li.dropdown:focus-within > .dropdown-content {
+    display: block;
+}
+
+/* ---------- Header ---------- */
+header.title-row {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(28px, 3.5vw, 44px);
+}
+
+header.title-row::before {
+    /* short ink rule above the title */
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-bottom: 22px;
+    background: var(--ink);
+}
+
+header.title-row h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Layout ---------- */
+main.width-limited {
+    max-width: var(--content);
+    margin: 0 auto;
+    padding: 0 var(--gutter) clamp(40px, 5vw, 64px);
+}
+
+section {
+    padding-top: clamp(28px, 3.5vw, 44px);
+    border-top: 1px solid var(--line);
+}
+
+section:first-child {
+    padding-top: clamp(28px, 3.5vw, 44px);
+}
+
+section + section {
+    margin-top: clamp(36px, 4vw, 56px);
+}
+
+.viz {
+    margin-top: clamp(40px, 4.5vw, 64px);
+}
+
+#visualizations > h2 + .viz {
     margin-top: 0;
-    color: #333; /* Dark grey color for names */
 }
 
-.member p {
-    font-size: 0.9em;
-    color: #666; /* Medium grey color for descriptions */
+/* White frame around each chart and its controls */
+.chart-panel {
+    margin-top: 24px;
+    padding: clamp(12px, 2vw, 24px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 16px; /* chart text that inherits its size keeps the old base */
 }
 
+/* ---------- Shared controls ---------- */
+/* :where() keeps specificity at zero, so .fa on #playPauseButton keeps its icon font. */
+:where(.chart-panel) button {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    height: 38px;
+    padding: 0 18px;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
 
+:where(.chart-panel) button:hover {
+    border-color: var(--ink);
+}
 
-/*Styles for the Spike Map*/
+/* Play / pause icon buttons */
+#playButton,
+#playButton-bubble,
+#playPauseButton {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+}
+
+#playButton:hover,
+#playButton-bubble:hover,
+#playPauseButton:hover {
+    background: #000;
+}
+
+#playButton .fa-play,
+#playButton-bubble .fa-play,
+#playPauseButton.fa-play::before {
+    margin-left: 2px; /* optical centring of the triangle */
+}
+
+/* Primary text button */
+#runRaceButton {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}
+
+#runRaceButton:hover {
+    background: #000;
+}
+
+:where(.chart-panel) select,
+:where(.chart-panel) input[type="number"] {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--ink);
+    background-color: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    height: 38px;
+    max-width: 100%;
+    padding: 0 12px;
+    transition: border-color 0.2s;
+}
+
+:where(.chart-panel) select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231c1c1c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+:where(.chart-panel) select:hover,
+:where(.chart-panel) input[type="number"]:hover {
+    border-color: var(--ink);
+}
+
+/* Range sliders */
+:where(.chart-panel) input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+    min-width: 0;
+}
+
+:where(.chart-panel) input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+}
+
+:where(.chart-panel) input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+:where(.chart-panel) input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+}
+
+:where(.chart-panel) input[type="range"]::-moz-range-progress {
+    height: 4px;
+    background: var(--ink);
+    border-radius: 2px;
+}
+
+:where(.chart-panel) input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* Year read-outs next to the sliders */
+#currentYear,
+#yearLabel {
+    flex: none;
+    min-width: 4ch;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+/* A row of play button + slider + year */
+#main-container_spike #controls,
+#bubble .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+#main-container_spike #controls input[type="range"],
+#bubble .slider {
+    flex: 1;
+    width: auto;
+}
+
+/* ---------- Spike map ---------- */
 #main-container_spike {
     display: flex;
-    height: 80vh; /* Full viewport height */
-    align-items: stretch; /* Stretch children vertically */
-    margin: 0;
-    padding: 0;
+    gap: 24px;
+    align-items: stretch;
 }
 
 #main-container_spike #map-and-controls {
     display: flex;
     flex-direction: column;
-    flex: 7; /* Takes more space */
-    align-items: stretch; /* Ensures children stretch to fill the width */
+    flex: 1;
+    min-width: 0;
     margin: 0;
 }
 
+/* The map reads its size once, at load, from this box. */
 #main-container_spike #spike_map {
-    height: 100%; /* Fill the available height */
+    display: block;
     width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
 }
 
 #main-container_spike #controls {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    height: 30px; /* Set a fixed height for controls */
-    width: 100%;
-}
-
-#main-container_spike #controls input[type="range"] {
-    width: 90%; /* Manage according to your design */
+    padding-top: 14px;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
 }
 
 #main-container_spike #legends {
     display: flex;
     flex-direction: column;
-    padding: 15px;
-    padding-right: 0px;
-    border: 1px solid #ccc;
-    max-width: 240px; /* Maximum width to prevent too large containers */
-    justify-content: space-between;  /* This ensures that the first item aligns to the top, and the last item aligns to the bottom */
+    flex: 0 0 240px;
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+    font-size: 14px;
 }
 
+/* The legend SVGs draw outside their own boxes: reserve that room. */
 #main-container_spike #colorLegend {
-    padding-bottom: 250px;
+    height: 250px;
 }
 
 #main-container_spike #sizeLegend {
     height: 50px;
+    margin-top: 140px;
 }
 
 #main-container_spike #colorLegend svg,
@@ -235,7 +519,17 @@ footer {
     overflow: visible; /* Allows elements that extend beyond the SVG's area to be visible */
 }
 
-#main-container_spike .tooltip {
+#main-container_spike .select-container {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+#main-container_spike .select-container select {
+    width: 100%;
+}
+
+/* Shared tooltip of the spike map and the choropleth (body level, see index.html) */
+#tooltip {
     position: absolute;
     text-align: left;
     background: rgba(255, 255, 255, 0.9);
@@ -243,7 +537,6 @@ footer {
     border-radius: 5px;
     padding: 10px;
     font-size: 12px;
-    font-family: Arial, sans-serif;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
@@ -251,137 +544,249 @@ footer {
     visibility: hidden; /* Initially hidden */
 }
 
-/* Fancy select styling */
-#main-container_spike .select-container {
-    position: relative;
-    width: 98%;
-    margin: auto;
-}
-
-#main-container_spike .select-container select {
-    width: 100%;
-    padding: 5px;
-    font-size: 16px;
-    border: 2px solid #ccc;
-    border-radius: 5px;
-    background: #fff;
-    appearance: none; /* Remove default styling */
-    -webkit-appearance: none; /* Remove default styling for Safari */
-    -moz-appearance: none; /* Remove default styling for Firefox */
-    cursor: pointer;
-    position: relative; /* Needed to properly position the pseudo-element */
-}
-
-#main-container_spike .select-container::after {
-    content: '\25BC'; /* Unicode for downward arrow */
-    position: absolute;
-    top: 50%;
-    right: 15px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    font-size: 16px;
-    color: #333;
-}
-
-#main-container_spike .select-container select:hover {
-    border-color: #888;
-}
-
-/*Styles for the Choropleth Map*/
-#main-container_choropleth {
-    width: 95%;   /* Limits max width while allowing some margin */
-    height: auto; /* Adjust height based on content */
+/* ---------- Bubble chart ---------- */
+#bubble #chart-container {
     display: flex;
-    align-items: flex-start; /* Aligns items to the start of the flex direction */
-    justify-content: center;
+    align-items: flex-start;
+    gap: 16px 24px;
 }
 
-#main-container_choropleth #map-container {
-    flex: 7;            /* Takes up 3 parts of the available space */
-    display: block;  
+/* The chart has a viewBox: it scales to the space left by the legend. */
+#bubble #chart-bubble {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 1000px;
 }
 
-#main-container_choropleth #filter-container {
-    flex: 1;            /* Takes up 1 part of the available space */
-    display: block;     /* Adjusts display for better control over child elements */
-}
-
-#main-container_choropleth #select-container {
-    display: flex;
-    justify-content: center;
-    align-items: center; 
+#bubble #chart-bubble svg {
+    display: block;
     width: 100%;
-    margin-bottom: 20px; /* Add some spacing below the select container */
+    height: auto;
 }
 
-#main-container_choropleth label {
-    margin: 5px;
-    font-weight: bold; /* Make labels bold for better readability */
+#bubble .bubble {
+    stroke: black;
+    stroke-width: 1px;
 }
 
-#main-container_choropleth select {
-    font-size: 16px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background-color: #fff;
-    box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
-    position: relative;
-    cursor: pointer;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+#bubble .axis-label {
+    font-size: 14px;
 }
 
-#main-container_choropleth .tooltip {
-    position: absolute;
-    text-align: left;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    padding: 10px;
+#bubble .controls {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+#bubble .legend {
+    flex: 0 0 170px;
     font-size: 12px;
-    font-family: Arial, sans-serif;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
-    visibility: hidden; /* Initially hidden */
-    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
 }
 
-/*Styles for the Sankey diagram*/
-#sankey-diagram .checkbox-container, .radio-container {
+#bubble .legend h3 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-bottom: 6px;
+}
+
+#bubble .legend-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+}
+
+#bubble .description {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+#bubble .year-text {
+    font-size: 100px;
+    fill: lightgray;
+    text-anchor: middle;
+    opacity: 0.5;
+}
+
+/* ---------- Bar chart race ---------- */
+.race-panel .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 18px;
+    padding-bottom: 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.race-panel .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.race-panel .field label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.race-panel .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+/* Same proportions as the desktop race SVG (1600 x 886): reserves the space before
+   the data loads. The box still grows to fit taller content (compact layout). */
+#bar-chart-race-container {
+    width: 100%;
+    aspect-ratio: 1600 / 886;
+}
+
+/* Compact race layout (narrow screens): legend as a list under the chart */
+#bar-chart-race-container .race-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--ink);
+}
+
+#bar-chart-race-container .race-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#bar-chart-race-container .race-legend-swatch {
+    width: 12px;
+    height: 12px;
+    flex: none;
+}
+
+/* ---------- Sankey diagram ---------- */
+#sankey-diagram .checkbox-container {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-#sankey-diagram .checkbox-button, .radio-button {
-    display: none;
+#sankey-diagram .radio-container {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 8px;
+    padding: 3px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
 }
 
-#sankey-diagram .checkbox-label, .radio-label {
-    display: inline-block;
-    padding: 10px 20px;
-    margin: 5px;
-    border: 2px solid #ccc;
-    border-radius: 20px;
+/* Inputs stay in the page (keyboard-focusable) but are visually hidden. */
+#sankey-diagram .checkbox-button,
+#sankey-diagram .radio-button {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    opacity: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+
+#sankey-diagram .checkbox-label,
+#sankey-diagram .radio-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ink);
+    border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.3s, border-color 0.3s;
+    user-select: none;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-#sankey-diagram .checkbox-button:checked + .checkbox-label, .radio-button:checked + .radio-label {
-    background-color: #007bff;
-    border-color: #007bff;
+#sankey-diagram .checkbox-label {
+    gap: 8px;
+    padding-left: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+}
+
+/* status dot: hollow when off, filled when on (decorative) */
+#sankey-diagram .checkbox-label::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    transition: background-color 0.2s;
+}
+
+#sankey-diagram .checkbox-label:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+#sankey-diagram .checkbox-button:checked + .checkbox-label {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+#sankey-diagram .checkbox-button:checked + .checkbox-label::before {
+    background-color: currentColor;
+}
+
+#sankey-diagram .radio-label {
+    border: 0;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+#sankey-diagram .radio-label:hover {
+    color: var(--ink);
+}
+
+#sankey-diagram .radio-button:checked + .radio-label {
+    background-color: var(--ink);
+    border-color: var(--ink);
     color: #fff;
 }
 
-#sankey-diagram .chart {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
+#sankey-diagram .checkbox-button:focus-visible + .checkbox-label,
+#sankey-diagram .radio-button:focus-visible + .radio-label {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+/* The diagram has a viewBox: it scales down, but not below a readable
+   minimum on phones, where it scrolls sideways instead. */
+#sankey-diagram #chart-sankey {
+    margin-top: 16px;
+    overflow-x: auto;
 }
 
 #sankey-diagram #chart-sankey svg {
     display: block;
+    width: 100%;
+    height: auto;
+    max-width: 960px;
+    min-width: 600px;
+    margin: 0 auto;
 }
 
 #sankey-diagram #tooltip-sankey {
@@ -398,58 +803,257 @@ footer {
     opacity: 0;
 }
 
-/*Styles for the Bubble chart*/
-#bubble .bubble {
-    stroke: black;
-    stroke-width: 1px;
+/* ---------- Choropleth map ---------- */
+/* Toolbar on top (filters left, view selects right), map below. */
+#main-container_choropleth {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "filters selects"
+        "map     map";
+    gap: 16px 24px;
+    align-items: start;
 }
 
-#bubble .axis-label {
-    font-size: 14px;
+#main-container_choropleth #map-container {
+    display: contents;
 }
 
-#bubble .controls {
+#main-container_choropleth #select-container {
+    grid-area: selects;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#main-container_choropleth #filter-container {
+    grid-area: filters;
+    min-width: 0;
+}
+
+#main-container_choropleth .chart-scroll {
+    grid-area: map;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+/* Drawn in its 960x500 viewBox: scales with the panel. */
+#main-container_choropleth #choropleth_map {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+#main-container_choropleth #filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+#main-container_choropleth .filter {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    margin-top: 20px;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
 }
 
-#bubble .slider {
-    width: 1000px; /* Set slider width to match chart width */
-    margin-left: 10px;
-    margin-right: 10px;
+#main-container_choropleth .thresholdInput {
+    width: 120px;
 }
 
-#bubble .legend {
-    font-size: 12px;
-    margin-left: 20px;
+#main-container_choropleth .removeFilter {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+    color: var(--muted);
 }
 
-#bubble .legend-color {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: 5px;
+#main-container_choropleth label {
+    margin: 5px;
+    font-weight: bold; /* Make labels bold for better readability */
 }
 
-#bubble .description {
-    margin-top: 20px;
-    font-size: 14px;
+/* ---------- Team ---------- */
+#team > h2 {
+    text-align: center;
 }
 
-#bubble .tooltip {
-    position: absolute;
-    background-color: white;
-    border: 1px solid #ddd;
-    padding: 10px;
-    font-size: 12px;
-    box-shadow: 0px 0px 5px #aaa;
-    pointer-events: none;
+.members-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
 }
 
-#bubble .year-text {
-    font-size: 100px;
-    fill: lightgray;
-    text-anchor: middle;
-    opacity: 0.5;
+.member {
+    padding: 32px 24px 28px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.member img {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.member h3 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+.member p {
+    max-width: 34ch;
+    margin: 0 auto;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+footer {
+    background: var(--bg-sunken);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+footer .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    max-width: var(--content);
+    margin: 0 auto;
+    padding: 32px var(--gutter) 40px;
+}
+
+footer p {
+    margin: 0;
+}
+
+footer a {
+    color: var(--ink);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+    /* Spike map: legends move under the map */
+    #main-container_spike {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    #main-container_spike #legends {
+        flex: none;
+        padding: 20px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    /* Choropleth: toolbar stacks */
+    #main-container_choropleth {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "selects"
+            "filters"
+            "map";
+    }
+
+    #main-container_choropleth #select-container {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    /* Nav: one scrollable row, the dropdown is shown inline */
+    nav > ul {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    nav > ul::-webkit-scrollbar {
+        display: none;
+    }
+
+    nav ul li.dropdown {
+        display: flex;
+        align-items: center;
+    }
+
+    nav .dropdown > a::after {
+        display: none;
+    }
+
+    nav ul li .dropdown-content,
+    nav ul li.dropdown:hover > .dropdown-content,
+    nav ul li.dropdown:focus-within > .dropdown-content {
+        display: flex;
+        position: static;
+        min-width: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    nav ul li .dropdown-content li a {
+        color: var(--muted);
+        padding: 7px 10px;
+    }
+
+    .chart-panel {
+        margin-left: calc(var(--gutter) * -0.5);
+        margin-right: calc(var(--gutter) * -0.5);
+    }
+
+    #bubble #chart-container {
+        flex-direction: column;
+    }
+
+    #bubble #chart-bubble {
+        flex: none;
+        width: 100%;
+    }
+
+    #bubble .legend {
+        flex: none;
+    }
+
+    .race-panel .field,
+    .race-panel .field select {
+        width: 100%;
+    }
+
+    .race-panel .actions {
+        margin-left: 0;
+    }
+
+    #sankey-diagram .checkbox-container {
+        justify-content: flex-start;
+    }
+
+    #sankey-diagram .radio-container {
+        margin-left: 0;
+    }
+
+    #sankey-diagram .radio-label {
+        padding: 7px 12px;
+        font-size: 0.8125rem;
+    }
 }

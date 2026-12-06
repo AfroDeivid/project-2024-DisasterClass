@@ -12,8 +12,9 @@ function initChart() {
     // const hueVariable = document.getElementById('hueVariable').value;
 
     if (chart) {
-    // Remove the old chart
-    d3.select(container).select('svg').remove();
+    // Stop and remove the old chart (with its legend and tooltip)
+    chart.stop();
+    d3.select(container).selectAll('svg, .race-legend, .tooltip').remove();
     }
 
     chart = new BarChartRace(container, csvUrl, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable);

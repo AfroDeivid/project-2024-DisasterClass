@@ -23,7 +23,9 @@ class World_Map {
         this.map_file = element.getAttribute('map-path');
 
         this.svg = d3.select(`#${this.svg_element_id}`);
-        const { width, height } = this.svg.node().getBoundingClientRect();
+        // Draw in the SVG's viewBox coordinates so the map scales with its container.
+        const viewBox = this.svg.node().viewBox.baseVal;
+        const { width, height } = viewBox && viewBox.width ? viewBox : this.svg.node().getBoundingClientRect();
         this.svg_width = width;
         this.svg_height = height;
 

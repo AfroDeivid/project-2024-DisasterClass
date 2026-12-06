@@ -1,3 +1,5 @@
 /backup
 .vscode/
 *.DS_Store 
+# local screenshots of the page (not published)
+screenshots/

@@ -4,12 +4,16 @@ class BarChartRace {
       this.container = container;
       this.dataUrl = dataUrl;
       
-      this.n = 12;
+      // Compact layout for narrow containers (phones): a smaller drawing, so it is
+      // scaled down less, fewer bars, larger labels and an HTML legend below.
+      this.compact = container.clientWidth > 0 && container.clientWidth < 640;
+
+      this.n = this.compact ? 8 : 12;
       this.k = 10;
-      this.barSize = 70;
-      this.dateFontSize = 100;
+      this.barSize = this.compact ? 60 : 70;
+      this.dateFontSize = this.compact ? 64 : 100;
       this.margin = { top: 40, right: 6, bottom: 6, left: 0 };
-      this.width = 800*2; // Set appropriate width for your container
+      this.width = this.compact ? 640 : 800*2; // Set appropriate width for your container
       this.height = this.margin.top + this.barSize * this.n + this.margin.bottom;
 
       this.onlyNonHistoric = onlyNonHistoric
@@ -268,25 +272,30 @@ class BarChartRace {
   }
 
   labels(svg) {
-      let label = svg.append("g")
+      const labelGroup = svg.append("g")
           .style("font", "bold 12px var(--sans-serif)")
           .style("font-variant-numeric", "tabular-nums")
-          .attr("text-anchor", "end")
-          .selectAll("text");
+          .attr("text-anchor", this.compact ? "start" : "end");
+      if (this.compact) labelGroup.style("font-size", "22px");
+      // Desktop: labels at the end of each bar. Compact: pinned at the start of the
+      // bars, so long names on short bars are not cut off at the left edge.
+      const labelX = value => this.compact ? this.x(0) : this.x(value);
+      const labelDx = this.compact ? 6 : -6;
+      let label = labelGroup.selectAll("text");
 
       return ([date, data], transition) => label = label
           .data(data.slice(0, this.n), d => d.name)
           .join(
               enter => enter.append("text")
-                  .attr("transform", d => `translate(${this.x((this.prev.get(d) || d).value)},${this.y((this.prev.get(d) || d).rank)})`)
+                  .attr("transform", d => `translate(${labelX((this.prev.get(d) || d).value)},${this.y((this.prev.get(d) || d).rank)})`)
                   .attr("y", this.y.bandwidth() / 2)
-                  .attr("x", -6)
+                  .attr("x", labelDx)
                   .attr("dy", "-0.25em")
                   .text(d => d.name)
                   .call(text => text.append("tspan")
                     .attr("fill-opacity", 0.7)
                     .attr("font-weight", "normal")
-                    .attr("x", -6)
+                    .attr("x", labelDx)
                     .attr("dy", "1.15em"))
                   // Add event listeners for tooltips
                   .on("mouseover", (event, d) => this.showTooltip(event, d))
@@ -298,11 +307,11 @@ class BarChartRace {
                 // .on("mousemove", (event, d) => this.moveTooltip(event, d))
                 // .on("mouseout", () => this.hideTooltip()),
               exit => exit.transition(transition).remove()
-                  .attr("transform", d => `translate(${this.x((this.next.get(d) || d).value)},${this.y((this.next.get(d) || d).rank)})`)
+                  .attr("transform", d => `translate(${labelX((this.next.get(d) || d).value)},${this.y((this.next.get(d) || d).rank)})`)
                   .call(g => g.select("tspan").tween("text", d => this.textTween(d.value, (this.next.get(d) || d).value)))
           )
           .call(bar => bar.transition(transition)
-          .attr("transform", d => `translate(${this.x(d.value)},${this.y(d.rank)})`)
+          .attr("transform", d => `translate(${labelX(d.value)},${this.y(d.rank)})`)
           .call(g => g.select("tspan").tween("text", d => this.textTween((this.prev.get(d) || d).value, d.value)))
           
         );
@@ -339,7 +348,7 @@ class BarChartRace {
     const now = svg.append("text")
         .style("font", `bold ${this.barSize}px var(--sans-serif)`)
         .style("font-variant-numeric", "tabular-nums")
-        .style("font-size", `${this.dateFontSize}`)
+        .style("font-size", `${this.dateFontSize}px`)
         .attr("text-anchor", "middle")
         .attr("x", (this.width) /2)
         .attr("y", this.margin.top + this.barSize * (this.n - 0.45))
@@ -388,6 +397,21 @@ class BarChartRace {
   }
 
   createLegend(svg) {
+    if (this.compact) {
+      // On narrow screens the legend is a wrapping list under the chart.
+      const legend = d3.select(this.container).append("div").attr("class", "race-legend");
+      const item = legend.selectAll("span.race-legend-item")
+          .data(this.categoryvalues)
+          .enter()
+          .append("span")
+          .attr("class", "race-legend-item");
+      item.append("span")
+          .attr("class", "race-legend-swatch")
+          .style("background-color", d => this.color(d))
+          .style("opacity", 0.6);
+      item.append("span").text(d => d.category);
+      return;
+    }
     const legendHeight = this.categoryvalues.length * 30;
     const legend = svg.append("g")
         .attr("text-anchor", "end")

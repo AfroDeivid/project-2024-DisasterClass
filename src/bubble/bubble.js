@@ -6,6 +6,7 @@ d3.json('src/bubble/disasters.json').then(data => {
 
     const svg = d3.select("#chart-bubble")
                   .append("svg")
+                  .attr("viewBox", [0, 0, width + margin.left + margin.right, height + margin.top + margin.bottom])
                   .attr("width", width + margin.left + margin.right)
                   .attr("height", height + margin.top + margin.bottom)
                   .append("g")

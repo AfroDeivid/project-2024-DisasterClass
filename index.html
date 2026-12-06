@@ -6,6 +6,9 @@
     <title>Disaster Class</title>
     <meta name="description" content="Interactive visualizations of global disasters to promote awareness and aid efforts.">
     <meta name="author" content="David Friou, Elias Hörnberg & Wesley Monteith-Finas">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
 </head>
@@ -52,7 +55,7 @@
         <section id="visualizations">
             <h2>Visualizations</h2>
             
-            <div id="spike-map" style="margin-bottom: 20px;">
+            <div id="spike-map" class="viz">
                 <h3>Spike Map of Disasters across Time</h3>
                 <p>Let's begin by exploring the big picture. This initial visualization dynamically illustrates the magnitude of historical disasters on a global scale. Each disaster will appear over time, represented by spikes that vary in length according to the severity of the event, such as the total number of deaths or the economic damage caused provoked by disaster. You can adjust the display criteria using the toggle bar below the spike legend.</p>    
                 <p>Each spike is color-coded according to its disaster subgroup. When you start the visualization with the play button in the bottom left corner, it will display disasters from 1900 to the present day, demonstrating how disasters despite our will have persistently accompanied humanity.
@@ -61,8 +64,8 @@
                 <p>If you want to focus on a specific region, you can zoom within the map while maintaining accurate references with as the values of the spike legend will dynamically adapt.
                     This approach provides a preliminary glimpse into the historical significance and geographical diversity of disasters, helping you visualize and explore with a better understanding for future visualizations.
                     </p>
-                <p><strong>Important Note:</strong> Data on disasters can be complex and sensitive, often leading to incomplete datasets. For this visualization, we were only able to retrieve 60% of the geo-coordinates, and not all disasters have complete information across all types of magnitude. Consequently, some disasters may not appear, or may disappear, as you change the magnitude variable.</p>
-                <div id="main-container_spike">
+                <p class="note"><strong>Important Note:</strong> Data on disasters can be complex and sensitive, often leading to incomplete datasets. For this visualization, we were only able to retrieve 60% of the geo-coordinates, and not all disasters have complete information across all types of magnitude. Consequently, some disasters may not appear, or may disappear, as you change the magnitude variable.</p>
+                <div id="main-container_spike" class="chart-panel">
                     <div id="map-and-controls">
                         <svg id="spike_map"  csv-path="data/emdat_data.csv" map-path="data/countries-50m.json"></svg>
                         <div id="controls">
@@ -86,18 +89,17 @@
                             </select>
                         </div>
                     </div>
-                    <div class="tooltip" id="tooltip"></div>
                 </div>
             </div>
     
-            <div id="bubble-chart" style="margin-bottom: 20px;">
+            <div id="bubble-chart" class="viz">
                 <h3>Dynamic Bubble Chart Showing Yearly Impact of Natural Disasters</h3>
                 <p>Now that we have explored the geographic spread of disasters, let's delve into their impact over the years. Below, you will find a dynamic bubble chart that updates annually, illustrating the human and economic toll of various natural disasters.</p>
                 <p>The y-axis represents the number of deaths caused by these disasters, while the x-axis shows the total financial damage, adjusted to thousands of US dollars. Each bubble's size corresponds to the number of people affected. The bubbles are color-coded to differentiate between types of natural disasters, such as earthquakes, floods, storms, and more.</p>
                 <p>This visualization provides a comprehensive view of the cumulative impact of each disaster type over time, allowing us to observe trends and patterns. By tracking these changes, we can better understand the evolving nature of global natural disasters and their consequences.</p>
                 <p>When you feel ready, hit the play button below the diagram to watch the data progress year by year, offering a historical perspective on the effects of natural catastrophes.</p>
-                <div id="bubble">
-                    <div id="chart-container" style="display: flex;">
+                <div id="bubble" class="chart-panel">
+                    <div id="chart-container">
                         <div id="chart-bubble"></div>
                         <div class="legend">
                             <h3>Legend</h3>
@@ -109,16 +111,15 @@
                             </div>
                         </div>
                     </div>
-                    <div class="controls" style="width: 1000px;">
+                    <div class="controls">
                         <button id="playButton-bubble" title="Play/Pause"><i class="fas fa-play"></i></button>
                         <input type="range" id="yearSlider" class="slider" min="1980" max="2022" value="1980">
                         <span id="yearLabel">1980</span>
                     </div>
-                    <div id="tooltip" class="tooltip" style="display: none;"></div>
                 </div>
             </div>
     
-            <div id="race-chart" style="margin-bottom: 20px;">
+            <div id="race-chart" class="viz">
                 <h3>Cumulative Bar Chart Race</h3>
                 <p>
                     Now that we have explored the impact of natural disasters over the years, let's shift our focus to a dynamic bar chart that highlights the accumulation of various disaster-related variables.
@@ -135,19 +136,25 @@
                 <p>
                     When you feel ready, hit the play button to the right to watch the race unfold, revealing the cumulative impact of natural disasters up to 2024.
                 </p>
-                <div>
+                <div class="chart-panel race-panel">
+                <div class="control-bar">
+                    <span class="field">
                     <label for="onlyNonHistoric">Years:</label>
                     <select id="onlyNonHistoric">
                         <option value="true" selected>2000-2024</option>
                         <option value="false">1900-2024</option>
                     </select>
-                
+                    </span>
+
+                    <span class="field">
                     <label for="onlyNaturalDisasters">Disasters:</label>
                     <select id="onlyNaturalDisasters">
                         <option value="true" selected>Natural</option>
                         <option value="false">Natural & Technological</option>
                     </select>
-                
+                    </span>
+
+                    <span class="field">
                     <label for="xVariable">Race Against:</label>
                     <select id="xVariable">
                         <option value="Total Damage, Adjusted ('000 US$)" selected>Total Economic Damage ('000 US$)</option>
@@ -161,7 +168,9 @@
                         <option value="Total Affected">Total Injured + Affected + Homeless people</option>
                         <!-- Add other xVariable options here -->
                     </select>
-                
+                    </span>
+
+                    <span class="field">
                     <label for="yVariable">Contestants:</label>
                     <select id="yVariable">
                         <option value="Disaster Subtype" selected>Disaster Subtypes</option>
@@ -169,14 +178,18 @@
                         <option value="Country">Countries</option>
                         <!-- Add other yVariable options here -->
                     </select>
-                
+                    </span>
+
+                    <span class="actions">
                     <button id="runRaceButton">Start Race</button>
                     <button id="playPauseButton" class="fa fa-pause"></button>
+                    </span>
                 </div>
-                <div id="bar-chart-race-container" style="width: 100%; height: 700px;"></div>
+                <div id="bar-chart-race-container"></div>
+                </div>
             </div>
     
-            <div id="sankey-diagram" style="margin-bottom: 20px;">
+            <div id="sankey-diagram" class="viz">
                 <h3>Sankey Diagram Illustrating Seasonal Distribution of Natural Disasters</h3>
                 <p>
                     Now that we have explored the impact of natural disasters over the years, let's turn our attention to a Sankey diagram that illustrates the connection between disasters and the months they occur. This diagram allows you to switch between the Northern and Southern Hemispheres, showcasing the times of the year when different disasters are more common.
@@ -187,7 +200,7 @@
                 <p>
                     Use the interactive features to explore the data and gain insights into the seasonal distribution of natural disasters in different hemispheres.
                 </p>
-                <div id="sankey-diagram">
+                <div class="chart-panel sankey-panel">
                     <div class="checkbox-container">
                         <input type="checkbox" id="drought" class="checkbox-button disaster-checkbox" value="Drought" checked>
                         <label for="drought" class="checkbox-label">Drought</label>
@@ -215,7 +228,7 @@
                 </div>
             </div>
     
-            <div id="choropleth-map" style="margin-bottom: 20px;">
+            <div id="choropleth-map" class="viz">
                 <h3>World Choropleth Disasters Inequalities</h3>
                 <p>Now that we've explored the dynamics of disasters over time, let's shift our focus to the differences between countries. Our final visualization features a choropleth map that provides a clear visual representation of dynamic disasters across countries.
                     <br>The primary aim is to highlight inequalities by displaying metrics such as the percentage of international aid requests (appeals) and declarations of state of emergency per disaster within the Aid Category view. This allows us to observe how different countries respond to disasters.
@@ -223,8 +236,8 @@
                 <p>For a more refined analysis, you can set minimum thresholds for disaster magnitudes using the filter button in the top left corner. This feature enables you to focus on significant events, effectively filtering out frequent but low-impact disasters. By exploring these dynamics, you can see how various variables impact conclusions, illuminating regional disparities and inequalities.</p>
                 <p>If you switch the view to the Disaster Subgroup, you can observe how different types of disasters affect each country. For example, if you examine the biological subgroup, you will notice that a certain region of the world is more frequently affected for this type of disasters than others.</p>
                 <p><strong>OFDA/BHA Response:</strong> Correspond to whether or not the (former) Office of US Foreign Disaster Assistance (OFDA) or the Bureau of Humanitarian Assistance (BHA) responded to the disaster.</p>
-                <p><strong>Important Note:</strong> As highlighted in the initial visualization, not all disasters have complete information for all types of magnitude. Therefore, setting thresholds for specific variables may automatically exclude certain disasters with missing values, complicating comparisons and potentially introducing biases. Additionally, it is important to acknowledge that due to incomplete or inaccurate data, disasters, especially in less developed countries, might be underrepresented as they may lack the infrastructure to accurately record and report disaster data. </p>
-                <div id="main-container_choropleth">
+                <p class="note"><strong>Important Note:</strong> As highlighted in the initial visualization, not all disasters have complete information for all types of magnitude. Therefore, setting thresholds for specific variables may automatically exclude certain disasters with missing values, complicating comparisons and potentially introducing biases. Additionally, it is important to acknowledge that due to incomplete or inaccurate data, disasters, especially in less developed countries, might be underrepresented as they may lack the infrastructure to accurately record and report disaster data. </p>
+                <div id="main-container_choropleth" class="chart-panel">
                     <div id="map-container">
                         <div id="select-container">
                             <!-- View Mode Selection -->
@@ -255,7 +268,9 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="chart-scroll">
                         <svg id="choropleth_map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" csv-path="data/emdat_data.csv" map-path="data/countries-50m.json"></svg>
+                        </div>
                     </div>
                                 
                     <div id="filter-container">
@@ -278,7 +293,6 @@
                             </div>
                         </template>
                     </div>
-                    <div class="tooltip" id="tooltip"></div>
                 </div>
             </div>
     
@@ -306,8 +320,17 @@
         </section>
     </main>
     
-    <footer></footer>
+    <footer>
+        <div class="footer-inner">
+            <p>COM-480 Data Visualization · EPFL · 2024</p>
+            <p>Data: <a href="https://www.emdat.be/">EM-DAT</a>, CRED / UCLouvain</p>
+            <p><a href="https://github.com/AfroDeivid/project-2024-DisasterClass">Source on GitHub</a> · <a href="process_book.pdf">Process book (PDF)</a></p>
+        </div>
+    </footer>
     
+    <!-- Shared tooltip for the spike map and the choropleth (both select #tooltip) -->
+    <div class="tooltip" id="tooltip"></div>
+
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson@3"></script>
     <script src="src/spike_map.js"></script>
@@ -316,7 +339,6 @@
     <script src="src/race/main.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
     <script src="src/sankey/sankey.js"></script>
-    <script src="https://d3js.org/d3.v6.min.js"></script>
     <script src="src/bubble/bubble.js"></script>
     
     <script>

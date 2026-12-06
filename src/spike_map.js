@@ -24,6 +24,7 @@ class SpikeMap {
             const rect = this.svg.node().getBoundingClientRect();
             this.svg_width = rect.width;
             this.svg_height = rect.height;
+            this.svg.attr("viewBox", [0, 0, this.svg_width, this.svg_height]);
 
             this.projection = d3.geoEqualEarth()
                 .fitExtent([[0, 0], [this.svg_width , this.svg_height]], { type: "Sphere" });
