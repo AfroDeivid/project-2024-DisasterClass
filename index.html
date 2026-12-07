@@ -25,7 +25,7 @@
                 <ul class="dropdown-content">
                     <li><a href="#spike-map">Spike Map</a></li>
                     <li><a href="#bubble-chart">Bubble Chart</a></li>
-                    <li><a href="#race-chart">Race Chart</a></li>
+                    <li><a href="#race-chart">Cumulative Toll</a></li>
                     <li><a href="#sankey-diagram">Sankey Diagram</a></li>
                     <li><a href="#choropleth-map">Choropleth Map</a></li>
                 </ul>
@@ -124,9 +124,9 @@
             </div>
     
             <div id="race-chart" class="viz">
-                <h3>Cumulative Bar Chart Race</h3>
+                <h3>The Cumulative Toll of Disasters</h3>
                 <p>
-                    Now that we have explored the impact of natural disasters over the years, let's shift our focus to a dynamic bar chart that highlights the accumulation of various disaster-related variables.
+                    Having looked at disasters year by year, we now look at how their toll adds up over time, with an animated bar chart that accumulates the damage and the human cost of disasters.
                 </p>
                 <p>
                     This bar chart updates over time, showcasing the cumulative totals for your chosen variable, such as total damages, total deaths, or total affected individuals. The bars expand to reflect the growing numbers as each disaster is accounted for up to the year 2024.
@@ -135,10 +135,10 @@
                     You can customize the chart to display data by disaster subgroup or by country. When selecting disaster subgroups, the bars represent the accumulation of your chosen variable for specific types of disasters, such as ground movement, drought, or tropical cyclones. If you choose to view by country, the bars will show the cumulative impact of all disasters within each country.
                 </p>
                 <p>
-                    This visualization provides a compelling way to compare and contrast the effects of different disasters or the overall impact on various countries. By observing these changes, we gain a deeper understanding of how different regions have been affected and how different types of disasters have contributed to the total impact over time.
+                    This makes it possible to compare the effects of different types of disasters, or the overall burden carried by different countries. Watching the totals grow shows which regions have been hit hardest and which types of disasters account for most of the toll over time.
                 </p>
                 <p>
-                    When you feel ready, hit the play button to the right to watch the race unfold, revealing the cumulative impact of natural disasters up to 2024.
+                    Choose what to show, then press Start to follow the cumulative impact of disasters up to 2024. The order of the bars is not a ranking to be won: each bar stands for lives, homes and livelihoods lost, and the chart only shows where that burden has fallen most heavily.
                 </p>
                 <div class="chart-panel race-panel">
                 <div class="control-bar">
@@ -159,7 +159,7 @@
                     </span>
 
                     <span class="field">
-                    <label for="xVariable">Race Against:</label>
+                    <label for="xVariable">Measure:</label>
                     <select id="xVariable">
                         <option value="Total Damage, Adjusted ('000 US$)" selected>Total Economic Damage ('000 US$)</option>
                         <!-- <option value="Reconstruction Costs, Adjusted ('000 US$)">Reconstruction Costs, Adjusted ('000 US$)</option> -->
@@ -175,7 +175,7 @@
                     </span>
 
                     <span class="field">
-                    <label for="yVariable">Contestants:</label>
+                    <label for="yVariable">Group by:</label>
                     <select id="yVariable">
                         <option value="Disaster Subtype" selected>Disaster Subtypes</option>
                         <!-- <option value="Disaster Type">Disaster Types</option> -->
@@ -185,8 +185,8 @@
                     </span>
 
                     <span class="actions">
-                    <button id="runRaceButton">Start Race</button>
-                    <button id="playPauseButton" class="fa fa-pause"></button>
+                    <button id="runRaceButton">Start</button>
+                    <button id="playPauseButton" class="fa fa-pause" aria-label="Pause or resume the animation"></button>
                     </span>
                 </div>
                 <div id="bar-chart-race-container"></div>
@@ -307,20 +307,32 @@
             <p>Behind every spike, bubble and bar on this page are people who lost their lives, their homes or their livelihoods. Much of the response to disasters, from emergency relief to long-term reconstruction, depends on voluntary donations. If these visualizations have made the scale of the problem more tangible, these established organisations are good places to learn more and to give:</p>
             <ul class="help-list">
                 <li>
-                    <a href="https://www.ifrc.org/">International Federation of Red Cross and Red Crescent Societies (IFRC)</a>
-                    <span>Supports national Red Cross and Red Crescent societies as they respond to disasters around the world.</span>
+                    <img class="help-logo" src="src/icons/orgs/ifrc.svg" alt="" width="44" height="44">
+                    <div>
+                        <a href="https://www.ifrc.org/">International Federation of Red Cross and Red Crescent Societies (IFRC)</a>
+                        <span>Supports national Red Cross and Red Crescent societies as they respond to disasters around the world.</span>
+                    </div>
                 </li>
                 <li>
-                    <a href="https://cerf.un.org/">UN Central Emergency Response Fund (CERF)</a>
-                    <span>A pooled fund that allows the United Nations to respond quickly when a crisis strikes.</span>
+                    <img class="help-logo" src="src/icons/orgs/cerf.png" alt="" width="44" height="44">
+                    <div>
+                        <a href="https://cerf.un.org/">UN Central Emergency Response Fund (CERF)</a>
+                        <span>A pooled fund that allows the United Nations to respond quickly when a crisis strikes.</span>
+                    </div>
                 </li>
                 <li>
-                    <a href="https://www.msf.org/">Médecins Sans Frontières (MSF)</a>
-                    <span>Provides emergency medical care to people affected by disasters and crises.</span>
+                    <img class="help-logo" src="src/icons/orgs/msf.png" alt="" width="44" height="44">
+                    <div>
+                        <a href="https://www.msf.org/">Médecins Sans Frontières (MSF)</a>
+                        <span>Provides emergency medical care to people affected by disasters and crises.</span>
+                    </div>
                 </li>
                 <li>
-                    <a href="https://reliefweb.int/">ReliefWeb</a>
-                    <span>Up-to-date information on current disasters and humanitarian appeals, run by UN OCHA.</span>
+                    <img class="help-logo" src="src/icons/orgs/reliefweb.png" alt="" width="44" height="44">
+                    <div>
+                        <a href="https://reliefweb.int/">ReliefWeb</a>
+                        <span>Up-to-date information on current disasters and humanitarian appeals, run by UN OCHA.</span>
+                    </div>
                 </li>
             </ul>
             <p class="help-note">We are not affiliated with these organisations.</p>
@@ -345,6 +357,9 @@
                     <p>Studying for his master's in Neuro-Engineering and Computational Neurosciences at EPFL. Bachelor's degree in Life Sciences Engineering from EPFL. </p>
                 </div>
             </div>
+            <p class="version-note">
+                This project was built by the three of us for the COM-480 Data Visualization course at EPFL in 2024. The page you are reading is a later, reworked version that David Friou continues to update on his own. Elias and Wesley were not involved in these changes and are not responsible for them: their work is the original version submitted for the course, which you can still find <a href="https://com-480-data-visualization.github.io/project-2024-DisasterClass/">here</a>.
+            </p>
         </section>
     </main>
     

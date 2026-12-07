@@ -1,3 +1,4 @@
 /backup
 .vscode/
 *.DS_Store
+.venv/
