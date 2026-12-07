@@ -8,8 +8,12 @@ class BarChartRace {
       // scaled down less, fewer bars, larger labels and an HTML legend below.
       this.compact = container.clientWidth > 0 && container.clientWidth < 640;
 
+      // Reduced motion: jump from year to year (one keyframe per year, no sliding bars),
+      // pausing between years so the pace stays the same.
+      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       this.n = this.compact ? 8 : 12;
-      this.k = 10;
+      this.k = this.reducedMotion ? 1 : 10;
       this.barSize = this.compact ? 60 : 70;
       this.dateFontSize = this.compact ? 64 : 100;
       this.margin = { top: 40, right: 6, bottom: 6, left: 0 };
@@ -65,7 +69,11 @@ class BarChartRace {
           .attr("viewBox", [0, 0, this.width, this.height])
           .attr("width", this.width)
           .attr("height", this.height)
-          .attr("style", "max-width: 100%; height: auto;");
+          .attr("style", "max-width: 100%; height: auto;")
+          .attr("role", "img")
+          .attr("aria-label", `Animated bar chart: for each ${this.yVariable === 'Country' ? 'country' : 'disaster subtype'}, `
+              + `the running total of ${this.measureName()} since the first year shown, `
+              + `with the ${this.n} largest totals as bars and the year in the corner.`);
 
       this.updateBars = this.bars(this.svg);
       this.updateAxis = this.axis(this.svg);
@@ -160,6 +168,12 @@ class BarChartRace {
     }, []);
   
     return completeData;
+  }
+
+  // The measure as worded in the dropdown, without its unit: "total economic damage"
+  measureName() {
+    const option = [...document.getElementById('xVariable').options].find(o => o.value === this.xVariable);
+    return (option ? option.text : this.xVariable).replace(/\s*\(.*\)$/, '').toLowerCase();
   }
 
   getColorScale(data) {
@@ -336,7 +350,7 @@ class BarChartRace {
     while (this.isPlaying && this.currentKeyframe < this.keyframes.length) {
         const keyframe = this.keyframes[this.currentKeyframe];
         const transition = this.svg.transition()
-            .duration(this.duration)
+            .duration(this.reducedMotion ? 0 : this.duration)
             .ease(d3.easeLinear);
 
         this.x.domain([0, keyframe[1][0].value]);
@@ -347,6 +361,9 @@ class BarChartRace {
         this.updateTicker(keyframe, transition);
 
         await transition.end();
+        if (this.reducedMotion) {
+          await new Promise(resolve => setTimeout(resolve, this.duration * 10)); // one year, as with 10 keyframes
+        }
 
         this.currentKeyframe++;
     }

@@ -462,10 +462,54 @@ section + section {
     gap: 14px;
 }
 
-#main-container_spike #controls input[type="range"],
-#bubble .slider {
+/* Slider with a mark at the year 2000 (--at: its position from 0 to 1, set by the chart) */
+.timeline {
+    position: relative;
     flex: 1;
-    width: auto;
+    min-width: 0;
+    display: flex;
+}
+
+.timeline input[type="range"] {
+    flex: 1;
+    width: 100%;
+}
+
+.timeline-mark {
+    position: absolute;
+    top: 100%;
+    /* the thumb (18px) never goes past the ends: its centre runs from 9px to 100% - 9px */
+    left: calc(9px + (100% - 18px) * var(--at, 0));
+    transform: translateX(-50%);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.timeline-mark::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 2px);
+    height: 10px;
+    border-left: 1px solid var(--muted);
+}
+
+/* Data caveat under a timeline, stronger while the chart shows a year before 2000 */
+.timeline-note {
+    margin: 18px 0 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.timeline-note.is-active {
+    color: var(--ink-soft);
+    border-left-color: var(--ink);
 }
 
 /* ---------- Chart tooltips (one style for every chart, see src/tooltip.js) ---------- */
@@ -1190,5 +1234,17 @@ footer a {
     #sankey-diagram .radio-label {
         padding: 7px 12px;
         font-size: 0.8125rem;
+    }
+}
+
+/* ---------- Reduced motion ---------- */
+/* The charts' own animations check the same setting (src/bubble/bubble.js, src/race/BarChartRace.js). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

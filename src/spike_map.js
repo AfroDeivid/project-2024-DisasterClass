@@ -135,7 +135,7 @@ class SpikeMap {
         const filteredData = this.data.filter(d => d.date <= filterDate);
 
         this.spikesGroup.selectAll("path")
-            .data(filteredData, d => d.id)  // Assuming each data point has a unique id
+            .data(filteredData, d => d["DisNo."])  // EM-DAT's unique disaster number: existing spikes are kept, not redrawn
             .join("path")
             .attr("d", d => this.getSpikePath(d))
             .attr("fill", d => this.colorScale(d.subgroup))
@@ -351,7 +351,7 @@ class SpikeMap {
             if (currentDate > maxDate || !this.isPlaying) {
                 clearInterval(interval);
                 this.isPlaying = false;
-                document.getElementById('playButton').innerHTML = '<i class="fas fa-play"></i>';
+                this.setPlayButton(false);
             } else {
                 slider.value = currentDate.getTime();
                 this.updateCurrentYearLabel(currentDate.getFullYear());
@@ -361,14 +361,22 @@ class SpikeMap {
     }
 
     togglePlayPause() {
-        const playButton = document.getElementById('playButton');
         if (this.isPlaying) {
             this.isPlaying = false;
-            playButton.innerHTML = '<i class="fas fa-play"></i>';
+            this.setPlayButton(false);
         } else {
             this.startAnimation();
-            playButton.innerHTML = '<i class="fas fa-pause"></i>';
+            this.setPlayButton(true);
         }
+    }
+
+    // The icon and the accessible name say what pressing the button will do.
+    setPlayButton(playing) {
+        const playButton = document.getElementById('playButton');
+        const label = playing ? 'Pause' : 'Play';
+        playButton.innerHTML = `<i class="fas fa-${playing ? 'pause' : 'play'}" aria-hidden="true"></i>`;
+        playButton.title = label;
+        playButton.setAttribute('aria-label', label);
     }
 
     updateTimeRange() {
@@ -379,11 +387,19 @@ class SpikeMap {
         slider.max = maxDate.getTime();
         slider.value = minDate.getTime();  // Initialize slider at the start date
         slider.step = 365.25 * 24 * 60 * 60 * 1000; // Step by one year
+
+        // Mark the year 2000 on the slider: EM-DAT records before it are less complete
+        const at = (new Date(2000, 0, 1) - minDate) / (maxDate - minDate);
+        slider.parentElement.style.setProperty('--at', Math.max(0, Math.min(1, at)));
+
         this.updateCurrentYearLabel(minDate.getFullYear());
     }
 
     updateCurrentYearLabel(year) {
         document.getElementById('currentYear').textContent = year;
+        // The slider's value is a timestamp: give screen readers the year instead
+        document.getElementById('timeSlider').setAttribute('aria-valuetext', year);
+        document.getElementById('spike-time-note').classList.toggle('is-active', year < 2000);
     }
 
     attachEventListeners() {
@@ -401,7 +417,7 @@ class SpikeMap {
         this.updateCurrentYearLabel(selectedDate.getFullYear());
         this.drawSpikes(selectedDate);
         this.isPlaying = false;
-        document.getElementById('playButton').innerHTML = '<i class="fas fa-play"></i>';
+        this.setPlayButton(false);
     }
 
     handleMagnitudeChange(e) {

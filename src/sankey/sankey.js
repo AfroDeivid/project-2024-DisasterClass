@@ -6,6 +6,9 @@ const svg = d3.select("#chart-sankey").append("svg")
     .attr("viewBox", [0, 0, width + margin.left + margin.right, height + margin.top + margin.bottom])
     .attr("width", width + margin.left + margin.right)
     .attr("height", height + margin.top + margin.bottom)
+    .attr("role", "img")
+    .attr("aria-label", "Sankey diagram linking each selected disaster type, on the left, to the months in which "
+        + "those disasters started, on the right. The width of a link shows how many disasters started in that month.")
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 

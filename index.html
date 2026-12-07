@@ -71,18 +71,23 @@
                 <p class="note"><strong>Important Note:</strong> Data on disasters can be complex and sensitive, often leading to incomplete datasets. For this visualization, we were only able to retrieve 60% of the geo-coordinates, and not all disasters have complete information across all types of magnitude. Consequently, some disasters may not appear, or may disappear, as you change the magnitude variable.</p>
                 <div id="main-container_spike" class="chart-panel">
                     <div id="map-and-controls">
-                        <svg id="spike_map"  csv-path="data/emdat_data.csv" map-path="data/countries-50m.json"></svg>
+                        <svg id="spike_map" csv-path="data/emdat_site.csv" map-path="data/countries-50m.json"
+                             role="img" aria-label="World map with one spike per disaster, placed where it happened. The height of a spike shows the measure chosen next to the map, and its colour the disaster subgroup. Use the play button or the year slider to move through time."></svg>
                         <div id="controls">
-                            <button id="playButton" title="Play/Pause"><i class="fas fa-play"></i></button>
-                            <input type="range" id="timeSlider" min="0" max="100" value="0">
+                            <button id="playButton" title="Play" aria-label="Play"><i class="fas fa-play" aria-hidden="true"></i></button>
+                            <div class="timeline">
+                                <input type="range" id="timeSlider" min="0" max="100" value="0" aria-label="Year" aria-describedby="spike-time-note">
+                                <span class="timeline-mark" aria-hidden="true">2000</span>
+                            </div>
                             <span id="currentYear"></span>
                         </div>
+                        <p class="timeline-note" id="spike-time-note">EM-DAT's records before 2000 are less complete, so the early years show fewer disasters than really happened. Part of the rise over time comes from better recording.</p>
                     </div>
                     <div id="legends">
                         <div id="colorLegend"></div>
                         <div id="sizeLegend"></div>
                         <div class="select-container">
-                            <select id="magnitudeSelect">
+                            <select id="magnitudeSelect" aria-label="Measure shown by the height of the spikes">
                                 <option value="Total Deaths">Total Deaths</option>
                                 <option value="No. Injured">Number of Injured people</option>
                                 <option value="No. Homeless">Number of Homeless people</option>
@@ -100,7 +105,7 @@
                 <h3>Dynamic Bubble Chart Showing Yearly Impact of Natural Disasters</h3>
                 <p>Now that we have explored the geographic spread of disasters, let's delve into their impact over the years. Below, you will find a dynamic bubble chart that updates annually, illustrating the human and economic toll of various natural disasters.</p>
                 <p>The y-axis represents the number of deaths caused by these disasters, while the x-axis shows the total financial damage in thousands of US dollars, adjusted for inflation. Each bubble's size corresponds to the number of people affected. The bubbles are color-coded to differentiate between types of natural disasters, such as earthquakes, floods, storms, and more.</p>
-                <p>This visualization provides a comprehensive view of the cumulative impact of each disaster type over time, allowing us to observe trends and patterns. By tracking these changes, we can better understand the evolving nature of global natural disasters and their consequences.</p>
+                <p>Each year shows the disasters that started in that year, so you can compare the impact of each disaster type from one year to the next and observe trends and patterns. By tracking these changes, we can better understand the evolving nature of global natural disasters and their consequences.</p>
                 <p>When you feel ready, hit the play button below the diagram to watch the data progress year by year, offering a historical perspective on the effects of natural catastrophes.</p>
                 <div id="bubble" class="chart-panel">
                     <div id="chart-container">
@@ -116,10 +121,14 @@
                         </div>
                     </div>
                     <div class="controls">
-                        <button id="playButton-bubble" title="Play/Pause"><i class="fas fa-play"></i></button>
-                        <input type="range" id="yearSlider" class="slider" min="1980" max="2022" value="1980">
+                        <button id="playButton-bubble" title="Play" aria-label="Play"><i class="fas fa-play" aria-hidden="true"></i></button>
+                        <div class="timeline">
+                            <input type="range" id="yearSlider" class="slider" min="1980" max="2022" value="1980" aria-label="Year" aria-describedby="bubble-time-note">
+                            <span class="timeline-mark" aria-hidden="true">2000</span>
+                        </div>
                         <span id="yearLabel">1980</span>
                     </div>
+                    <p class="timeline-note" id="bubble-time-note">EM-DAT's records before 2000 are less complete, so the early years understate deaths, damage and people affected.</p>
                 </div>
             </div>
     
@@ -145,8 +154,8 @@
                     <span class="field">
                     <label for="onlyNonHistoric">Years:</label>
                     <select id="onlyNonHistoric">
-                        <option value="true" selected>2000-2024</option>
-                        <option value="false">1900-2024</option>
+                        <option value="true" selected>2000-2024 (more complete records)</option>
+                        <option value="false">1900-2024 (includes less complete early records)</option>
                     </select>
                     </span>
 
@@ -245,13 +254,13 @@
                     <div id="map-container">
                         <div id="select-container">
                             <!-- View Mode Selection -->
-                            <select id="viewMode" onchange="toggleDropdowns()">
+                            <select id="viewMode" onchange="toggleDropdowns()" aria-label="What the map shows">
                                 <option value="category">View by Aid Category</option>
                                 <option value="disasterType">View by Disaster Subgroup</option>
                             </select>
                             <!-- Category Selection -->
                             <div id="categorySelection" style="display: block;">
-                                <select id="categorySelect">
+                                <select id="categorySelect" aria-label="Aid category">
                                     <option value="Declaration">Declaration of state of emergency</option>
                                     <option value="Appeal">Call for international assistance</option>
                                     <option value="OFDA/BHA Response">OFDA/BHA Response</option>
@@ -259,7 +268,7 @@
                             </div>
                                 <!-- Disaster Type Selection -->
                             <div id="disasterTypeSelection" style="display: none;">
-                                <select id="disasterTypeSelect">
+                                <select id="disasterTypeSelect" aria-label="Disaster subgroup">
                                     <option value="Meteorological">Meteorological</option>
                                     <option value="Hydrological">Hydrological</option>
                                     <option value="Biological">Biological</option>
@@ -273,7 +282,8 @@
                             </div>
                         </div>
                         <div class="chart-scroll">
-                        <svg id="choropleth_map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" csv-path="data/emdat_data.csv" map-path="data/countries-50m.json"></svg>
+                        <svg id="choropleth_map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" csv-path="data/emdat_site.csv" map-path="data/countries-50m.json"
+                             role="img" aria-label="World map shading each country by the percentage of its disasters in the chosen category, from light (low) to dark (high). Hatched countries have no data."></svg>
                         </div>
                     </div>
                                 
@@ -284,7 +294,7 @@
                         <div id="dynamicFilters"></div>
                         <template id="filterTemplate">
                             <div class="filter">
-                                <select class="attributeSelect">
+                                <select class="attributeSelect" aria-label="Filter on">
                                     <option value="Total Deaths">Total Deaths</option>
                                     <option value="No. Injured">Number of Injured people</option>
                                     <option value="No. Homeless">Number of Homeless people</option>
@@ -292,7 +302,7 @@
                                     <option value="Total Affected">Total Affected</option>
                                     <option value="Total Damage, Adjusted ('000 US$)">Economic Damage ('000 US$)</option>
                                 </select>
-                                <input type="number" class="thresholdInput" value="0" min="0">
+                                <input type="number" class="thresholdInput" value="0" min="0" aria-label="Minimum value">
                                 <button class="removeFilter">Remove</button>
                             </div>
                         </template>
