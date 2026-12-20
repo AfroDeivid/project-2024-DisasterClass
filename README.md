@@ -71,7 +71,7 @@ The spike map needs one point per event, but EM-DAT records where a disaster hap
 
 | Tooltip says | Events | How the position was found |
 |---|---|---|
-| EM-DAT coordinates | 2,716 | EM-DAT's own latitude and longitude. |
+| EM-DAT coordinates | 2,715 | EM-DAT's own latitude and longitude. |
 | EM-DAT coordinates, corrected | 28 | EM-DAT's coordinates with an obvious entry error fixed (see the checks below). |
 | Found from the place name | 7,924 | Geocoded in 2024 from EM-DAT's free-text location with OpenStreetMap's geocoder (`notebooks/get_maps_coordinates.ipynb`). |
 | Centre of the affected province or district | 1,684 | The centre of the one administrative unit EM-DAT lists for the event. |
@@ -83,8 +83,8 @@ The spike map needs one point per event, but EM-DAT records where a disaster hap
 
 - EM-DAT coordinates more than about 1,000 km from the country are tested for an entry error: a missing minus sign (Valparaíso entered at 71.4°E instead of 71.4°W), or latitude and longitude swapped (Jeddah). If a flipped or swapped point lands within about 300 km of the country, it is used. Otherwise the coordinates are dropped: some are garbled, and some are a hazard's origin copied to every country it hit (the 2004 tsunami's Sumatra epicentre on the rows for Tanzania, Kenya or the Maldives).
 - Geocoded positions more than about 300 km outside the country are dropped. These are names matched in the wrong country ("South" for a French event matched New Caledonia's Province Sud).
-- A dropped event is placed at its administrative units if it has any (35 of the 62 dropped), and otherwise left off the map.
-- Countries that no longer exist are checked against everything they covered at the time (the Soviet Union against all fifteen former republics, Sudan with South Sudan), and earthquake epicentres may lie offshore, so the limits are loose. About 140 positions remain 100 to 1,000 km outside their country, mostly offshore epicentres and small islands; the script lists them by country.
+- A dropped event is placed at its administrative units if it has any (35 of the 63 dropped), and otherwise left off the map.
+- Countries that no longer exist are checked against everything they covered at the time (the Soviet Union against all fifteen former republics, Sudan with South Sudan), and earthquake epicentres may lie offshore, so the limits are loose. About 150 positions remain 100 to 1,000 km outside their country, mostly offshore epicentres and small islands; the script lists them by country.
 
 **Limits.** The map shows 63% of all events, 53% of the people affected and 31% of the deaths: events before 2000, technological disasters and epidemics often have neither coordinates nor administrative units, and they include the deadliest (the 1931 China floods). A spike marks roughly where a disaster struck, not its extent, and its height is the event's whole toll in that country: EM-DAT does not split figures by province. Some correct positions in overseas territories (Christmas Island, Puerto Rico) are dropped, because the map draws those territories apart from their country.
 

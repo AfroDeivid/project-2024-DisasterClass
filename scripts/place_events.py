@@ -46,6 +46,8 @@ from openpyxl import load_workbook
 from shapely import wkb
 from shapely.geometry import Point, Polygon
 
+from build_site_data import fix_map_names  # same folder: Country_json names the map has
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "source" / "emdat_data.csv"
 RAW_EXPORT = ROOT / "data" / "source" / "public_emdat_incl_hist_2024-03-26.xlsx"
@@ -257,6 +259,7 @@ def raw_coordinates():
 def main():
     with SOURCE.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
+    fix_map_names(rows)
     exact = raw_coordinates()
     shapes = country_shapes()
     needed = {u for row in rows for u in admin_units(row)}

@@ -94,7 +94,33 @@ HISTORIC_LATITUDES = {
     "AZO": 38.5,   # Azores
 }
 
+# Country_json values in emdat_data.csv that are not names on the site's map
+# (data/countries-50m.json), so the choropleth left their events out. A former country
+# goes to its main successor, as the Soviet Union already goes to Russia; a region EM-DAT
+# lists apart goes to the country the map draws it in. Tuvalu and Tokelau are not on
+# the map at all.
+MAP_NAMES = {
+    "Czech Republic": "Czechia",                          # Czechoslovakia
+    "People's Democratic Republic of Yemen": "Yemen",
+    "Yemen Arab Republic": "Yemen",
+    "Taiwan (Province of China)": "Taiwan",
+    "Azores Is.": "Portugal",
+    "Canary Is.": "Spain",
+    "French Guiana": "France",
+    "Guadeloupe": "France",
+    "Martinique": "France",
+    "Mayotte": "France",
+    "Réunion": "France",
+}
+
 WHOLE_FLOAT = re.compile(r"^-?\d+\.0$")
+
+
+def fix_map_names(rows):
+    """Give every row's Country_json a name the map has (MAP_NAMES). Also used by
+    place_events.py, to check positions against the right outline."""
+    for row in rows:
+        row["Country_json"] = MAP_NAMES.get(row["Country_json"], row["Country_json"])
 
 
 def compact(value):
@@ -178,6 +204,7 @@ def fill_positions(rows):
 def main():
     with SOURCE.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
+    fix_map_names(rows)
     fill_positions(rows)
 
     missing = [c for c in SITE_COLUMNS if c not in rows[0] and c != "Placement"]
