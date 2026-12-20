@@ -9,7 +9,7 @@
 // deuteranopia, OKLab distance); every pair stays clearly apart for colour-blind readers.
 // Maps and bubble charts show many colours side by side, so legends, labels and the spike
 // map's click-to-highlight legend back colour up. Change hexes here only, then re-check them.
-const DisasterPalette = (() => {
+export const DisasterPalette = (() => {
     const subgroups = {
         'Hydrological': '#4071d5',
         'Meteorological': '#6dc5c5',

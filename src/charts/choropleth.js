@@ -1,3 +1,7 @@
+import { DataCache } from "../shared/data.js";
+import { DisasterPalette } from "../shared/palette.js";
+import { ChartTooltip } from "../shared/tooltip.js";
+
 class World_Map {
     constructor(svg_element_id) {
         this.svg_element_id = svg_element_id;
@@ -395,18 +399,9 @@ function toggleDropdowns() {
     }
 }
 
-// Ensure DOM is loaded before executing script
-function whenDocumentLoaded(action) {
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", action);
-    } else {
-        action();
-    }
-}
-
-whenDocumentLoaded(() => {
+export function initChoropleth() {
     const map = new World_Map('choropleth_map');
     setupEventListeners(map);
-});
+}
 
 

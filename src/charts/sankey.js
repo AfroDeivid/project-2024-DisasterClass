@@ -1,16 +1,25 @@
+import { DataCache } from "../shared/data.js";
+import { DisasterPalette } from "../shared/palette.js";
+import { ChartTooltip } from "../shared/tooltip.js";
+
 const margin = {top: 10, right: 10, bottom: 10, left: 10};
 const width = 960 - margin.left - margin.right;
 const height = 600 - margin.top - margin.bottom;
 
-const svg = d3.select("#chart-sankey").append("svg")
-    .attr("viewBox", [0, 0, width + margin.left + margin.right, height + margin.top + margin.bottom])
-    .attr("width", width + margin.left + margin.right)
-    .attr("height", height + margin.top + margin.bottom)
-    .attr("role", "img")
-    .attr("aria-label", "Sankey diagram linking each selected disaster type, on the left, to the months in which "
-        + "those disasters started, on the right. The width of a link shows how many disasters started in that month.")
-    .append("g")
-    .attr("transform", `translate(${margin.left},${margin.top})`);
+// Created by initSankey()
+let svg, tooltip;
+
+function createSvg() {
+    return d3.select("#chart-sankey").append("svg")
+        .attr("viewBox", [0, 0, width + margin.left + margin.right, height + margin.top + margin.bottom])
+        .attr("width", width + margin.left + margin.right)
+        .attr("height", height + margin.top + margin.bottom)
+        .attr("role", "img")
+        .attr("aria-label", "Sankey diagram linking each selected disaster type, on the left, to the months in which "
+            + "those disasters started, on the right. The width of a link shows how many disasters started in that month.")
+        .append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+}
 
 const sankey = d3.sankey()
     .nodeWidth(15)
@@ -26,9 +35,6 @@ const sankey = d3.sankey()
 
 // Shared colours (src/shared/palette.js): disaster types coloured, months neutral
 const color = name => monthOrder.includes(name) ? DisasterPalette.neutral : DisasterPalette.type(name);
-
-// Tooltip
-const tooltip = d3.select("#tooltip-sankey");
 
 // Define the order of the months
 const monthOrder = [
@@ -154,14 +160,17 @@ function updateChart() {
     });
 }
 
-// Add event listeners to checkboxes and radio buttons
-document.querySelectorAll('.disaster-checkbox').forEach(checkbox => {
-    checkbox.addEventListener('change', updateChart);
-});
+export function initSankey() {
+    svg = createSvg();
+    tooltip = d3.select("#tooltip-sankey");
 
-document.querySelectorAll('input[name="hemisphere"]').forEach(radio => {
-    radio.addEventListener('change', updateChart);
-});
+    // Redraw when a disaster type or the hemisphere changes
+    document.querySelectorAll('.disaster-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateChart);
+    });
+    document.querySelectorAll('input[name="hemisphere"]').forEach(radio => {
+        radio.addEventListener('change', updateChart);
+    });
 
-// Initial chart update
-updateChart();
+    updateChart();
+}

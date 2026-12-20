@@ -22,7 +22,7 @@ Then open http://localhost:8000/. To check a change, load the page in a browser 
 
 Site layout: `src/shared/` (modules every chart uses), `src/charts/` (one script per chart), `assets/` (icons, logos, photos), `data/` (every file the page fetches; `data/source/` holds build inputs the page does not load). Site file names are lowercase with hyphens (Python and notebook files keep snake_case), and GitHub Pages serves them case-sensitively. `.nojekyll` at the root makes Pages serve the files as they are, without Jekyll.
 
-Plain `<script>` tags, no modules. Every file shares the global scope, so **script order in `index.html` matters**. The three shared modules in `src/shared/` load first and expose globals that the charts use:
+The page's code is ES modules with no build step. `index.html` loads the libraries (d3, topojson, d3-sankey) as classic CDN scripts, which define the `d3` and `topojson` globals the modules use, then one module, `src/main.js`. It imports each chart's `init…` function and calls them in turn, each in a `try`, so one chart failing does not stop the others. It also sets up the nav's smooth scrolling. Modules run after the HTML is parsed, so charts need no DOM-ready wait. Each chart module imports what it uses from the three shared modules in `src/shared/`. Modules are strict and create no globals, so inline `on…=` handlers in the HTML cannot reach their functions: attach listeners in JS. A new chart exports an `init` function that `main.js` calls. The shared modules:
 
 - `src/shared/data.js`: `DataCache.csv(url)` / `DataCache.json(url)`. Each file is fetched and parsed once and the promise is shared. `data/emdat-site.csv` (~3.8 MB) is read by the spike map, choropleth and bar chart race, and `data/countries-50m.json` by both maps. Rows are shared, so treat them as read-only: copy a row before you change it. Load new data through `DataCache`, not `d3.csv`/`d3.json`.
 - `src/shared/palette.js`: `DisasterPalette`, the one colour system for every chart. A disaster subgroup or type keeps the same colour in every chart. Natural subgroups have meaningful hues, technological subgroups are muted greys, and continents use separate hues. The hexes were checked for colour-vision deficiency, so change colours only here and re-check them. It also provides the `ramp(subgroup)` and `neutralRamp` sequential scales.
@@ -36,9 +36,9 @@ The charts (each one fills a `<div class="viz">` section in `index.html`):
 | Choropleth (appeals, declarations, aid) | `src/charts/choropleth.js` | same as the spike map |
 | Bar chart race | `src/charts/bar-chart-race.js` (class), `src/charts/race-controls.js` (controls) | `data/emdat-site.csv` |
 | Sankey (disaster type → month, by hemisphere) | `src/charts/sankey.js` | `data/sankey.csv` (pre-aggregated, origin unknown) |
-| 5D bubble chart | `src/charts/bubble.js` | `data/bubble.json` (built by the script below, loaded with `d3.json` directly) |
+| 5D bubble chart | `src/charts/bubble.js` | `data/bubble.json` (built by the script below) |
 
-The spike map and choropleth read their data paths from `csv-path` / `map-path` attributes on their `<svg>` elements and start on `DOMContentLoaded`. The charts are responsive through SVG `viewBox` scaling, not by redrawing on resize. The bar chart race also switches to a compact layout when its container is narrower than 640px.
+The spike map and choropleth read their data paths from `csv-path` / `map-path` attributes on their `<svg>` elements. The charts are responsive through SVG `viewBox` scaling, not by redrawing on resize. The bar chart race also switches to a compact layout when its container is narrower than 640px.
 
 The spike map and bubble chart sliders use a `.timeline` wrapper that marks the year 2000 (the chart sets `--at`), with a `.timeline-note` that the chart highlights (`is-active`) while the year shown is before 2000. Animations respect `prefers-reduced-motion`: the bubble chart drops its transitions, and the race chart steps one year at a time (`k = 1`) at the same pace.
 

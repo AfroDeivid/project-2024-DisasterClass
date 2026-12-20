@@ -1,3 +1,5 @@
+import { BarChartRace } from "./bar-chart-race.js";
+
 const csvUrl = "data/emdat-site.csv";
 let chart;
 
@@ -22,10 +24,6 @@ function initChart() {
     button.classList.add('fa-pause');
 }
 
-// Initialize the chart with default selections on page load
-document.addEventListener('DOMContentLoaded', initChart);
-document.addEventListener('DOMContentLoaded', togglePlayPause);
-
 function togglePlayPause() {
     const button = document.getElementById('playPauseButton');
     chart.toggle();
@@ -38,8 +36,11 @@ function togglePlayPause() {
     }
 }
 
-// Add event listener to the play/pause button
-document.getElementById('playPauseButton').addEventListener('click', togglePlayPause);
-
-// Update the chart when the button is clicked
-document.getElementById('runRaceButton').addEventListener('click', initChart);
+// Build the chart with the default selections, shown paused on its first year
+export function initRace() {
+    initChart();
+    togglePlayPause();
+    document.getElementById('playPauseButton').addEventListener('click', togglePlayPause);
+    // Rebuild the chart with the chosen settings
+    document.getElementById('runRaceButton').addEventListener('click', initChart);
+}

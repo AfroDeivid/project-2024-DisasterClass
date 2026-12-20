@@ -1,5 +1,13 @@
+import { DataCache } from "../shared/data.js";
+import { DisasterPalette } from "../shared/palette.js";
+import { ChartTooltip } from "../shared/tooltip.js";
+
 // Bubble chart: one bubble per natural disaster type and year (built by scripts/build_site_data.py).
-d3.json('data/bubble.json').then(data => {
+export function initBubble() {
+    return DataCache.json('data/bubble.json').then(drawBubbleChart);
+}
+
+function drawBubbleChart(data) {
     const margin = {top: 20, right: 30, bottom: 80, left: 80}, // Increased bottom margin
           width = 1000 - margin.left - margin.right,
           height = 600 - margin.top - margin.bottom;
@@ -242,4 +250,4 @@ d3.json('data/bubble.json').then(data => {
 
     d3.select("#yearLabel").text(currentYear);
     updateChart(currentYear);
-});
+}

@@ -2,7 +2,7 @@
 // The spike map, the choropleth and the bar chart race all read data/emdat-site.csv
 // (about 3.8 MB), and the two maps both read data/countries-50m.json.
 // Charts must treat the returned rows as read-only (copy a row before changing it).
-const DataCache = (() => {
+export const DataCache = (() => {
     const cache = new Map();
     const load = (kind, url, loader) => {
         const key = `${kind}:${url}`;

@@ -6,7 +6,7 @@
 //   detail rows (label: value)
 //
 // Text from the data is escaped before it is inserted.
-const ChartTooltip = (() => {
+export const ChartTooltip = (() => {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => (
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

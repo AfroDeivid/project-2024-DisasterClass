@@ -34,7 +34,8 @@ Then open http://localhost:8000/.
 |---|---|
 | `index.html`, `style.css` | The page |
 | `src/shared/` | Modules every chart uses: data loading (`data.js`), colours (`palette.js`) and tooltips (`tooltip.js`) |
-| `src/charts/` | One script per chart (D3 v7); the bar chart race has a second one for its controls |
+| `src/main.js` | Entry point: the one module `index.html` loads; it starts every chart |
+| `src/charts/` | One ES module per chart (D3 v7); the bar chart race has a second one for its controls |
 | `assets/` | Icons, organisation logos and team photos |
 | `data/` | Files the page loads: `emdat-site.csv` (the EM-DAT rows, trimmed to the columns the charts use), `countries-50m.json` (world map), and the pre-aggregated `bubble.json` and `sankey.csv` |
 | `data/source/` | Files the page does not load: the raw EM-DAT export (`.xlsx`), the processed full export `emdat_data.csv` and a country code table |

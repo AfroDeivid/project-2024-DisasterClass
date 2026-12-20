@@ -1,3 +1,7 @@
+import { DataCache } from "../shared/data.js";
+import { DisasterPalette } from "../shared/palette.js";
+import { ChartTooltip } from "../shared/tooltip.js";
+
 class SpikeMap {
     constructor(svg_element_id) {
         this.svg_element_id = svg_element_id;
@@ -436,16 +440,7 @@ class SpikeMap {
     
 }
 
-// Event listeners to manage DOM readiness and user interactions
-function whenDocumentLoaded(action) {
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", action);
-    } else {
-        action();
-    }
-}
-
-whenDocumentLoaded(() => {
+export function initSpikeMap() {
     new SpikeMap('spike_map');
-});
+}
 

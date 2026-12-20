@@ -254,7 +254,7 @@
                     <div id="map-container">
                         <div id="select-container">
                             <!-- View Mode Selection -->
-                            <select id="viewMode" onchange="toggleDropdowns()" aria-label="What the map shows">
+                            <select id="viewMode" aria-label="What the map shows">
                                 <option value="category">View by Aid Category</option>
                                 <option value="disasterType">View by Disaster Subgroup</option>
                             </select>
@@ -384,38 +384,12 @@
     <!-- Shared tooltip for the spike map and the choropleth (both select #tooltip) -->
     <div class="tooltip chart-tooltip" id="tooltip"></div>
 
+    <!-- Libraries (classic scripts: they define the d3 and topojson globals the charts use) -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson@3"></script>
-    <script src="src/shared/data.js"></script>
-    <script src="src/shared/palette.js"></script>
-    <script src="src/shared/tooltip.js"></script>
-    <script src="src/charts/spike-map.js"></script>
-    <script src="src/charts/choropleth.js"></script>
-    <script src="src/charts/bar-chart-race.js"></script>
-    <script src="src/charts/race-controls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
-    <script src="src/charts/sankey.js"></script>
-    <script src="src/charts/bubble.js"></script>
-    
-    <script>
-        // Smooth scroll to anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-    
-                const targetId = this.getAttribute('href').substring(1);
-                const targetElement = document.getElementById(targetId);
-    
-                if (targetElement) {
-                    const offset = targetElement.offsetTop - document.querySelector('nav').offsetHeight;
-                    window.scrollTo({
-                        top: offset,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    </script>
+    <!-- The page's own code: one module that imports every chart -->
+    <script type="module" src="src/main.js"></script>
     
     </body>
     </html>

@@ -1,4 +1,8 @@
-class BarChartRace {
+import { DataCache } from "../shared/data.js";
+import { DisasterPalette } from "../shared/palette.js";
+import { ChartTooltip } from "../shared/tooltip.js";
+
+export class BarChartRace {
   // Heavily inspired by : https://observablehq.com/@d3/bar-chart-race-explained
   constructor(container, dataUrl, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable) {
       this.container = container;
@@ -469,10 +473,3 @@ class BarChartRace {
   }
 
 }
-
-// // Instantiate the BarChartRace class
-// document.addEventListener("DOMContentLoaded", function () {
-// const container = document.body;
-// // const dataUrl = "category-brands.csv"; // Replace with your CSV file path
-// const chart = new BarChartRace(container, csvUrl, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable, hueVariable);
-// });    
