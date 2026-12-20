@@ -1,13 +1,12 @@
-import { DataCache } from "../shared/data.js";
+import { loadEvents } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
 
 export class BarChartRace {
   // Heavily inspired by : https://observablehq.com/@d3/bar-chart-race-explained
-  constructor(container, dataUrl, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable) {
+  constructor(container, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable) {
       this.container = container;
-      this.dataUrl = dataUrl;
       
       // Compact layout for narrow containers (phones): a smaller drawing, so it is
       // scaled down less, fewer bars, larger labels and an HTML legend below.
@@ -53,7 +52,7 @@ export class BarChartRace {
       ChartStatus.loading(panel);
       let data;
       try {
-        data = await this.preProcessCsvData(this.dataUrl);
+        data = await this.preProcessData();
       } catch (error) {
         console.error("Failed to load data: ", error);
         ChartStatus.error(panel, () => this.initChart());
@@ -118,82 +117,42 @@ export class BarChartRace {
     note.hidden = lastYear >= dataEnd;
   }
 
-  async preProcessCsvData(csvUrl) {
-    let data = await DataCache.csv(csvUrl);
-    const dataEnd = d3.max(data, d => +d['Start Year']);
-  
-    // Filtering data based on conditions
+  // From the shared events (src/shared/data.js) to one running total per name and year.
+  async preProcessData() {
+    let data = await loadEvents();
+    const dataEnd = d3.max(data, d => d['Start Year']);
+
     if (this.onlyNonHistoric) {
-      data = data.filter(d => d["Historic"] === 'No');
+      data = data.filter(d => d.Historic === 'No');
     }
-  
     if (this.onlyNaturalDisasters) {
       data = data.filter(d => d['Disaster Group'] === 'Natural');
     }
-  
-    // Mapping data and filtering out invalid entries
-    let subData = data.map(d => ({
-      date: new Date(`${d['Start Year']}-01-01`), // Adjusted to include January 1st
-      value: d[this.xVariable] === '' ? NaN : +d[this.xVariable], // empty is missing data, not zero
-      name: d[this.yVariable],
-      category: d[this.hueVariable]
-    })).filter(d => !isNaN(d.date) && !isNaN(d.value) && d.name && d.category);
-  
-    // Grouping data and calculating mean values
-    const nestedData = d3.groups(subData, d => d.name, d => d.date)
-      .map(([name, valuesByDate]) => {
-        return valuesByDate.map(([date, values]) => {
-          return {
-            name: name,
-            date: date,
-            value: d3.sum(values, v => v.value),
-            category: values[0].category
-          };
-        });
-      }).flat();
-  
-    // Step 1: Calculate the minimum and maximum years in the data
-    const years = nestedData.map(d => d.date.getFullYear());
-    const minYear = Math.min(...years);
-    const maxYear = Math.max(...years);
+
+    // Only events with a value for the measure (null is missing data, not zero)
+    data = data.filter(d => d[this.xVariable] !== null && d[this.yVariable] && d[this.hueVariable]);
+
+    const sums = d3.rollup(data, v => d3.sum(v, d => d[this.xVariable]), d => d[this.yVariable], d => d['Start Year']);
+    const categories = new Map();
+    for (const d of data) {
+      if (!categories.has(d[this.yVariable])) categories.set(d[this.yVariable], d[this.hueVariable]);
+    }
+
+    const [minYear, maxYear] = d3.extent(data, d => d['Start Year']);
     this.updateMeasureNote(maxYear, dataEnd);
-  
-    // Step 2: Get unique names
-    const names = [...new Set(nestedData.map(d => d.name))];
-  
-    // Step 3: Create a complete list of all possible year entries for each name
+
+    // Every name gets every year from the first to the last, with its running total
+    // (unchanged in a year without events). Each year is a date at 1 January UTC: the
+    // ticker shows it with d3.utcFormat, so the year is the same in every time zone.
     const completeData = [];
-  
-    names.forEach(name => {
-      const nameEntries = nestedData.filter(d => d.name === name);
-      const category = nameEntries[0].category; // Assuming category is the same for a name
-  
+    for (const name of [...sums.keys()].sort((a, b) => a.localeCompare(b))) {
+      const byYear = sums.get(name);
+      let total = 0;
       for (let year = minYear; year <= maxYear; year++) {
-        const date = new Date(`${year}-01-01`);
-        const entry = nameEntries.find(d => d.date.getTime() === date.getTime());
-        if (entry) {
-          completeData.push(entry);
-        } else {
-          completeData.push({ name, date: date, value: 0, category });
-        }
+        total += byYear.get(year) || 0;
+        completeData.push({ name, date: new Date(Date.UTC(year, 0, 1)), value: total, category: categories.get(name) });
       }
-    });
-  
-    // Step 4: Sort the complete data by name and date
-    completeData.sort((a, b) => a.name.localeCompare(b.name) || a.date - b.date);
-  
-    // Step 5: Calculate the cumulative sum and update the value field
-    completeData.reduce((acc, current) => {
-      if (acc.length === 0 || acc[acc.length - 1].name !== current.name) {
-        acc.push(current);
-      } else {
-        const prev = acc[acc.length - 1];
-        current.value += prev.value;
-        acc.push(current);
-      }
-      return acc;
-    }, []);
-  
+    }
     return completeData;
   }
 
@@ -256,7 +215,7 @@ export class BarChartRace {
           .attr("fill-opacity", 0.6)
           .selectAll("rect");
 
-      return ([date, data], transition) => bar = bar
+      return ([, data], transition) => bar = bar
           .data(data.slice(0, this.n), d => d.name)
           .join(
               enter => enter.append("rect")
@@ -295,7 +254,7 @@ export class BarChartRace {
       const labelDx = this.compact ? 6 : -6;
       let label = labelGroup.selectAll("text");
 
-      return ([date, data], transition) => label = label
+      return ([, data], transition) => label = label
           .data(data.slice(0, this.n), d => d.name)
           .join(
               enter => enter.append("text")

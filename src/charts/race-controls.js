@@ -1,6 +1,5 @@
 import { BarChartRace } from "./bar-chart-race.js";
 
-const csvUrl = "data/emdat-site.csv";
 let chart;
 
 // Function to initialize the chart with default values
@@ -18,7 +17,7 @@ function initChart() {
     d3.select(container).selectAll('svg, .race-legend, .tooltip').remove();
     }
 
-    chart = new BarChartRace(container, csvUrl, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable);
+    chart = new BarChartRace(container, onlyNonHistoric, onlyNaturalDisasters, xVariable, yVariable);
     const button = document.getElementById('playPauseButton');
     button.classList.remove('fa-play');
     button.classList.add('fa-pause');

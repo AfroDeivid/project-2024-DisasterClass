@@ -1,4 +1,4 @@
-import { DataCache } from "../shared/data.js";
+import { DataCache, DataFiles } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
@@ -54,7 +54,7 @@ function updateChart() {
     const panel = document.getElementById('chart-sankey').closest('.chart-panel');
     if (!loaded) ChartStatus.loading(panel);
 
-    DataCache.csv("data/sankey.csv").then(data => {
+    DataCache.csv(DataFiles.sankey).then(data => {
         loaded = true;
         ChartStatus.clear(panel);
         data = data.filter(d => selectedDisasters.includes(d["Disaster Type"]) && d["Hemisphere"] === selectedHemisphere);
@@ -104,7 +104,7 @@ function updateChart() {
 
         svg.selectAll("*").remove();
 
-        const link = svg.append("g")
+        svg.append("g")
             .attr("class", "links")
             .attr("fill", "none")
             .attr("stroke-opacity", 0.35)

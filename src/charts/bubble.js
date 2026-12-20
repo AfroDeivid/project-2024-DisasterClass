@@ -1,4 +1,4 @@
-import { DataCache } from "../shared/data.js";
+import { DataCache, DataFiles } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
@@ -8,7 +8,7 @@ export function initBubble() {
     const panel = document.getElementById('chart-bubble').closest('.chart-panel');
     ChartStatus.loading(panel);
     // The second handler catches only a failed load, not an error while drawing
-    return DataCache.json('data/bubble.json').then(
+    return DataCache.json(DataFiles.bubble).then(
         data => {
             ChartStatus.clear(panel);
             drawBubbleChart(data);

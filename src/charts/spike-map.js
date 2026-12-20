@@ -1,7 +1,10 @@
-import { DataCache } from "../shared/data.js";
+import { DataCache, DataFiles, loadEvents } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
+
+// Events without a position (no Placement) are left off the map.
+const located = d => d.Latitude !== null && d.Longitude !== null;
 
 // How an event's position was found (Placement, from scripts/place_events.py)
 function placementLabel(placement) {
@@ -22,10 +25,6 @@ class SpikeMap {
     }
 
     async initialize() {
-        const element = document.getElementById(this.svg_element_id);
-        this.data_file = element.getAttribute('csv-path'); // Get the data path from the SVG element
-        this.map_file = element.getAttribute('map-path'); // Get the map path from the SVG element
-
         await this.initSVG();
         await this.loadData();
     }
@@ -81,8 +80,8 @@ class SpikeMap {
         let mapData, data;
         try {
             [mapData, data] = await Promise.all([
-                DataCache.json(this.map_file),
-                DataCache.csv(this.data_file)
+                DataCache.json(DataFiles.worldMap),
+                loadEvents()
             ]);
         } catch (error) {
             console.error("Failed to load data: ", error);
@@ -93,11 +92,7 @@ class SpikeMap {
 
         this.map = mapData;
         this.updateLocationNote(data);
-        this.rawData = data.filter(d => 
-            d.Latitude && d.Longitude && // Checks if latitude and longitude exist and are truthy
-            d.Latitude.toLowerCase() !== 'none' && d.Longitude.toLowerCase() !== 'none' && // Exclude 'None' values
-            !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude)) // Ensure values are not NaN
-        );
+        this.rawData = data.filter(located);
 
         this.processData();
         this.setupVisualization();
@@ -106,22 +101,22 @@ class SpikeMap {
 
     processData() {
         this.data = this.rawData
-            // Only events with a value for this measure: an empty value is missing data, not zero
-            .filter(d => d[this.currentMagnitude] !== '' && !isNaN(+d[this.currentMagnitude]))
+            // Only events with a value for this measure (null is missing data, not zero)
+            .filter(d => d[this.currentMagnitude] !== null)
             .map(d => this.formatData({ ...d }));  // copy: the rows are shared with other charts
     }
 
     formatData(d) {
         
         // Default to January 1st if only the year is provided
-        const year = +d["Start Year"]; // Always available
-        const month = d["Start Month"] ? +d["Start Month"] - 1 : 0; // Subtract 1 because JS months are 0-indexed
-        const day = d["Start Day"] ? +d["Start Day"] : 1;
+        const year = d["Start Year"]; // Always available
+        const month = (d["Start Month"] ?? 1) - 1; // JS months are 0-indexed
+        const day = d["Start Day"] ?? 1;
     
         d.date = new Date(year, month, day);
-        d.latitude = +d.Latitude;
-        d.longitude = +d.Longitude;
-        d.magnitude = +d[this.currentMagnitude];  // Dynamic attribute
+        d.latitude = d.Latitude;
+        d.longitude = d.Longitude;
+        d.magnitude = d[this.currentMagnitude];  // Dynamic attribute
         d.subgroup = d["Disaster Subgroup"];
         d.type = d["Disaster Type"];
         d.country = d.Country;
@@ -361,7 +356,7 @@ class SpikeMap {
             return d3Formatter(num).replace('G', 'B'); // Replace 'G' with 'B' for billions
         }
 
-        const legend = d3.select('#sizeLegend').selectAll('text')
+        d3.select('#sizeLegend').selectAll('text')
             .data(this.sizes)
             .text(d => formatNumberD3(d.magnitude / scale));
     }    
@@ -424,11 +419,9 @@ class SpikeMap {
     // positions" under the map and scripts/place_events.py). The box's one-line title says
     // how much of the total the map holds; its first paragraph starts with the counts.
     updateLocationNote(rows) {
-        const located = d => d.Latitude !== '' && d.Longitude !== ''
-            && !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude));
         const percent = x => `${Math.round(x * 100)}%`;
         const placed = rows.filter(located);
-        const share = column => d3.sum(placed, d => +d[column] || 0) / d3.sum(rows, d => +d[column] || 0);
+        const share = column => d3.sum(placed, d => d[column]) / d3.sum(rows, d => d[column]); // sum skips null
 
         document.getElementById('spike-location-summary').textContent =
             `The map shows ${percent(placed.length / rows.length)} of the disasters, `
@@ -444,7 +437,7 @@ class SpikeMap {
     // A measure can stop before the rest of the data (inflation-adjusted damage ends in
     // 2022): the timeline then ends at its last year, and a note under the map says so.
     updateMeasureNote(lastYear) {
-        const dataEnd = d3.max(this.rawData, d => +d["Start Year"]);
+        const dataEnd = d3.max(this.rawData, d => d["Start Year"]);
         const note = document.getElementById('spike-measure-note');
         const label = document.getElementById('magnitudeSelect').selectedOptions[0].textContent;
         note.textContent = `${label}: this EM-DAT export has no figures after ${lastYear}, so the timeline ends there.`;

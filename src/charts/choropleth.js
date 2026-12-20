@@ -1,4 +1,4 @@
-import { DataCache } from "../shared/data.js";
+import { DataCache, DataFiles, loadEvents } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
@@ -23,10 +23,6 @@ class World_Map {
     }
 
     async initSVG() {
-        const element = document.getElementById(this.svg_element_id);
-        this.data_file = element.getAttribute('csv-path');
-        this.map_file = element.getAttribute('map-path');
-
         this.svg = d3.select(`#${this.svg_element_id}`);
         // Draw in the SVG's viewBox coordinates so the map scales with its container.
         const viewBox = this.svg.node().viewBox.baseVal;
@@ -57,7 +53,7 @@ class World_Map {
         if (!this.loaded) ChartStatus.loading(panel);
         let data;
         try {
-            data = await DataCache.csv(this.data_file);
+            data = await loadEvents();
         } catch (error) {
             console.error("Failed to load data: ", error);
             ChartStatus.error(panel, () => this.loadData());
@@ -72,7 +68,9 @@ class World_Map {
         this.counts.clear(); // Reset counts for new data processing
     
         data.forEach(row => {
-            if (this.filters.every(filter => row[filter.attribute] >= filter.threshold)) {
+            // A filter keeps only events with a value of at least its threshold:
+            // an event without a value for it (null) is not counted as zero
+            if (this.filters.every(filter => row[filter.attribute] !== null && row[filter.attribute] >= filter.threshold)) {
                 let countryData = this.counts.get(row.Country_json) || { total: 0, count: 0 };
     
                 countryData.total += 1; // Always increment total for each valid row
@@ -96,7 +94,7 @@ class World_Map {
     
     async fetchMapAndDraw() {
         try {
-            const mapData = await DataCache.json(this.map_file);
+            const mapData = await DataCache.json(DataFiles.worldMap);
             this.map = mapData;
             this.drawMap();
         } catch (error) {
@@ -119,7 +117,7 @@ class World_Map {
             .attr("stroke", "#fff")
             .attr("stroke-width", 0.5)
             .on("mouseover", (event, d) => this.onMouseOver(event, d))
-            .on("mouseout", (event, d) => this.onMouseOut(event, d));
+            .on("mouseout", event => this.onMouseOut(event));
 
         this.createLegend(colorScale);
     }
@@ -175,7 +173,7 @@ class World_Map {
         .style("visibility", "visible");
     }
 
-    onMouseOut(event, d) {
+    onMouseOut(event) {
         // Revert the stroke changes
         d3.select(event.currentTarget)
             .attr("stroke", "#fff")
