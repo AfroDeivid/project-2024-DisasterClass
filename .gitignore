@@ -4,3 +4,6 @@
 .venv/
 IDEAS.md
 .playwright-mcp/
+
+# EM-DAT source files: their license does not allow redistributing them
+data/source/
