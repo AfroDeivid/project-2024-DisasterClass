@@ -13,10 +13,10 @@ There is no build step, package manager, linter or test suite. Libraries load fr
 The charts fetch CSV/JSON files, so opening `index.html` over `file://` fails. Serve the repo root instead:
 
 ```
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000/. To check a change, load the page in a browser and look at the console. Nothing else verifies the code.
+Then open http://localhost:8000/. Always bind to 127.0.0.1: the served root includes `data/source/`, which EM-DAT's licence forbids sharing, and a bare `http.server` listens on the whole network. To check a change, load the page in a browser and look at the console. Nothing else verifies the code.
 
 ## Architecture
 

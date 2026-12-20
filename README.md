@@ -23,10 +23,10 @@ The course write-up (milestones, sketches, screencast and process book) is in [c
 The page is static (no build step), but the charts fetch their data files, so it has to be served over HTTP rather than opened as a file:
 
 ```
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000/.
+Then open http://localhost:8000/. `--bind 127.0.0.1` keeps the server to your own machine: without it, anyone on the same network can open it, including the EM-DAT source files in `data/source/` that the licence says not to share.
 
 ## Repository layout
 
