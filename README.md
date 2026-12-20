@@ -39,7 +39,7 @@ Then open http://localhost:8000/.
 | `assets/` | Icons, organisation logos and team photos |
 | `data/` | Files the page loads: `emdat-site.csv` (the EM-DAT rows, trimmed to the columns the charts use), `countries-50m.json` (world map), and the pre-aggregated `bubble.json` and `sankey.csv` |
 | `data/source/` | Not in the repository (see [Data](#data)): the raw EM-DAT export (`.xlsx`), the processed full export `emdat_data.csv` and a country code table, which the build and the notebooks read |
-| `scripts/build_site_data.py` | Builds `data/emdat-site.csv` and `data/bubble.json` from `data/source/emdat_data.csv` |
+| `scripts/build_site_data.py` | Builds `data/emdat-site.csv`, `data/bubble.json` and `data/sankey.csv` from `data/source/emdat_data.csv` |
 | `notebooks/` | Exploratory data analysis and the geocoding of event locations (pandas, geopy), with the EDA figures |
 | `course/` | The original course deliverables |
 

@@ -2,26 +2,37 @@
 
     uv run python scripts/build_site_data.py
 
+Reads (local only, not in the repository: see the README):
+- data/source/emdat_data.csv: the processed EM-DAT export.
+- data/source/countries_codes_and_coordinates.csv: each country's average latitude,
+  for the Sankey's hemisphere when an event has no coordinates.
+
 Writes:
 - data/emdat-site.csv: every row of emdat_data.csv, but only the columns the charts
   read (spike map, choropleth, bar chart race), and whole numbers written without
   a trailing ".0". About a quarter of the size of the full file.
 - data/bubble.json: per natural disaster type and start year, the sums of
   economic damage, people affected and deaths, for the bubble chart.
+- data/sankey.csv: natural disasters counted by type, start month and hemisphere,
+  for the Sankey diagram.
 
 Run it again after changing emdat_data.csv, or after a chart starts to read a new
 column (add the column to SITE_COLUMNS first).
 """
 
+import calendar
 import csv
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "source" / "emdat_data.csv"
 SITE_CSV = ROOT / "data" / "emdat-site.csv"
 BUBBLE_JSON = ROOT / "data" / "bubble.json"
+SANKEY_CSV = ROOT / "data" / "sankey.csv"
+COUNTRY_TABLE = ROOT / "data" / "source" / "countries_codes_and_coordinates.csv"
 
 DAMAGE = "Total Damage, Adjusted ('000 US$)"
 
@@ -56,11 +67,27 @@ SITE_COLUMNS = [
     DAMAGE,
 ]
 
-# Bubble chart: these disaster types, from 1980 to 2022. The export (March 2024) has no
-# inflation-adjusted damage after 2022, its CPI base year: 2023 would show no damage at all.
+# Bubble chart: these disaster types, from 1980 to the last year with inflation-adjusted
+# damage (2022 in the March 2024 export, its CPI base year): a later year would show no
+# damage at all.
 BUBBLE_TYPES = ["Earthquake", "Extreme temperature", "Flood", "Storm", "Volcanic activity", "Wildfire"]
 BUBBLE_MEASURES = [DAMAGE, "Total Affected", "Total Deaths"]
-BUBBLE_YEARS = range(1980, 2023)
+BUBBLE_FIRST_YEAR = 1980
+
+# Sankey: every natural disaster with a start month. Its hemisphere comes from the
+# event's latitude, or, without coordinates, from its country's average latitude.
+# Former states and islands missing from the country table, by ISO code (all northern).
+HISTORIC_LATITUDES = {
+    "SUN": 60.0,   # Soviet Union
+    "SCG": 44.0,   # Serbia and Montenegro
+    "YUG": 44.0,   # Yugoslavia
+    "CSK": 49.5,   # Czechoslovakia
+    "DFR": 51.0,   # Federal Republic of Germany
+    "YMD": 14.0,   # People's Democratic Republic of Yemen
+    "YMN": 15.5,   # Yemen Arab Republic
+    "SPI": 28.3,   # Canary Islands
+    "AZO": 38.5,   # Azores
+}
 
 WHOLE_FLOAT = re.compile(r"^-?\d+\.0$")
 
@@ -77,6 +104,52 @@ def number(value):
         return 0.0
 
 
+def optional_number(value):
+    """A float, or None for an empty or unreadable value (missing data, not zero)."""
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def country_latitudes():
+    """ISO alpha-3 code -> average latitude, from the country table."""
+    latitudes = dict(HISTORIC_LATITUDES)
+    with COUNTRY_TABLE.open(encoding="utf-8", newline="") as f:
+        reader = csv.reader(f, skipinitialspace=True)
+        next(reader)
+        for row in reader:
+            row = [cell.strip().strip('"') for cell in row]
+            latitudes[row[2]] = float(row[4])
+    return latitudes
+
+
+def build_sankey(rows):
+    latitudes = country_latitudes()
+    counts = Counter()
+    unplaced = 0
+    for row in rows:
+        month = optional_number(row["Start Month"])
+        if row["Disaster Group"] != "Natural" or month is None:
+            continue
+        latitude = optional_number(row["Latitude"])
+        if latitude is None:
+            latitude = latitudes.get(row["ISO"])
+        if latitude is None:
+            unplaced += 1
+            continue
+        hemisphere = "Northern Hemisphere" if latitude >= 0 else "Southern Hemisphere"
+        counts[row["Disaster Type"], int(month), hemisphere] += 1
+    if unplaced:
+        print(f"Sankey: {unplaced} events left out (no coordinates, country not in the table)")
+
+    with SANKEY_CSV.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["Disaster Type", "Start Month", "Hemisphere", "Occurrences"])
+        for (disaster_type, month, hemisphere), n in sorted(counts.items()):
+            writer.writerow([disaster_type, calendar.month_name[month], hemisphere, n])
+
+
 def main():
     with SOURCE.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -91,7 +164,9 @@ def main():
         for row in rows:
             writer.writerow(compact(row[c]) for c in SITE_COLUMNS)
 
-    sums = {(t, y): dict.fromkeys(BUBBLE_MEASURES, 0.0) for t in BUBBLE_TYPES for y in BUBBLE_YEARS}
+    last_damage_year = max(int(number(r["Start Year"])) for r in rows if optional_number(r[DAMAGE]) is not None)
+    bubble_years = range(BUBBLE_FIRST_YEAR, last_damage_year + 1)
+    sums = {(t, y): dict.fromkeys(BUBBLE_MEASURES, 0.0) for t in BUBBLE_TYPES for y in bubble_years}
     for row in rows:
         key = (row["Disaster Type"], int(number(row["Start Year"])))
         if key in sums:
@@ -99,12 +174,15 @@ def main():
                 sums[key][measure] += number(row[measure])
 
     bubble = [
-        {"name": t, **{m: [[y, sums[t, y][m]] for y in BUBBLE_YEARS] for m in BUBBLE_MEASURES}}
+        {"name": t, **{m: [[y, sums[t, y][m]] for y in bubble_years] for m in BUBBLE_MEASURES}}
         for t in BUBBLE_TYPES
     ]
     BUBBLE_JSON.write_text(json.dumps(bubble, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Bubble chart: {BUBBLE_FIRST_YEAR} to {last_damage_year}")
 
-    for path in (SOURCE, SITE_CSV, BUBBLE_JSON):
+    build_sankey(rows)
+
+    for path in (SOURCE, SITE_CSV, BUBBLE_JSON, SANKEY_CSV):
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size / 1e6:.2f} MB")
 
 
