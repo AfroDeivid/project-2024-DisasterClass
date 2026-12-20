@@ -512,6 +512,18 @@ section + section {
     border-left-color: var(--ink);
 }
 
+/* Source line at the bottom of each chart panel, so a screenshot of a chart keeps its source */
+.chart-source {
+    margin: 16px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.chart-source a {
+    color: inherit;
+}
+
 /* ---------- Chart tooltips (one style for every chart, see src/shared/tooltip.js) ---------- */
 .chart-tooltip {
     position: absolute;
@@ -578,8 +590,14 @@ section + section {
 /* ---------- Spike map ---------- */
 #main-container_spike {
     display: flex;
+    flex-wrap: wrap; /* lets the source line take a row of its own */
     gap: 24px;
     align-items: stretch;
+}
+
+#main-container_spike .chart-source {
+    width: 100%;
+    margin-top: 0; /* the row gap already separates it */
 }
 
 #main-container_spike #map-and-controls {
@@ -923,6 +941,12 @@ section + section {
         "map     map";
     gap: 16px 24px;
     align-items: start;
+}
+
+/* Source line: its own full-width row under the map */
+#main-container_choropleth .chart-source {
+    grid-column: 1 / -1;
+    margin-top: 0;
 }
 
 #main-container_choropleth #map-container {

@@ -42,6 +42,8 @@ The spike map and choropleth read their data paths from `csv-path` / `map-path` 
 
 The spike map and bubble chart sliders use a `.timeline` wrapper that marks the year 2000 (the chart sets `--at`), with a `.timeline-note` that the chart highlights (`is-active`) while the year shown is before 2000. Animations respect `prefers-reduced-motion`: the bubble chart drops its transitions, and the race chart steps one year at a time (`k = 1`) at the same pace.
 
+Each `.chart-panel` ends with a `<p class="chart-source">` line ("Source: EM-DAT data, 2024, www.emdat.be"), so a screenshot of one chart keeps its source; the full citation, in EM-DAT's citation-policy format, is in the footer (`#data-citation`). A new chart gets the same line.
+
 `style.css` begins with design tokens (`:root` custom properties for colours, fonts, widths, radius). Use those tokens instead of hard-coded values.
 
 ## Data

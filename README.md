@@ -56,4 +56,6 @@ The script needs `data/source/emdat_data.csv`, which is not in the repository (s
 
 ## Data
 
-EM-DAT, CRED / UCLouvain, Brussels, Belgium, www.emdat.be. The export used is from 26 March 2024. EM-DAT's license does not allow redistributing the database, so the raw export and the full processed copy are not in this repository. To rebuild, download the export from https://public.emdat.be/ (free account) into `data/source/`. EM-DAT marks events before 2000 as historic, and their records are less complete, so early counts understate how many disasters happened. The export has no inflation-adjusted damage after 2022, the base year of its price index, so the bubble chart ends in 2022.
+> EM-DAT data: Emergency Events Database, UCLouvain / CRED, Brussels, Belgium, accessed on 2024-03-26, https://www.emdat.be/
+
+This follows EM-DAT's [citation policy](https://doc.emdat.be/docs/legal/citation-policy/); the access date is the date of the export the site uses. EM-DAT's license does not allow redistributing the database, so the raw export and the full processed copy are not in this repository. To rebuild, download the export from https://public.emdat.be/ (free account) into `data/source/`. EM-DAT marks events before 2000 as historic, and their records are less complete, so early counts understate how many disasters happened. The export has no inflation-adjusted damage after 2022, the base year of its price index, so the bubble chart ends in 2022.

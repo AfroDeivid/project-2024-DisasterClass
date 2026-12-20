@@ -45,7 +45,7 @@
             <p>Our main goal with the following visualizations is to raise awareness about disasters affecting the world, focusing on both natural phenomena like earthquakes and technological mishaps such as industrial accidents. Especially, we want to shed light on such events affecting the world negatively, that fortunate people living in less affected areas might not fully understand the scale of. By fostering heightened awareness, our goal is to inspire greater humanitarian aid donations and support for post-disaster reconstruction efforts.</p>
     
             <h3>Data</h3>
-            <p>We have selected the <a href="https://www.emdat.be/">Emergency Events Database (EM-DAT)</a> for our analysis. This database encompasses records of over 26,000 mass disasters worldwide spanning from 1900 to the present day. Established in 1988 through collaboration between the Centre for Research on the Epidemiology of Disasters (CRED) and the World Health Organization (WHO), EM-DAT consolidates data from diverse sources including UN agencies, non-governmental organisations, and research institutes. CRED, affiliated with the University of Louvain and supported by the United States Agency for International Development (USAID), upholds the data's credibility and reliability.</p>
+            <p>We have selected the <a href="https://www.emdat.be/">Emergency Events Database (EM-DAT)</a> for our analysis. This database encompasses records of over 26,000 mass disasters worldwide spanning from 1900 to the present day. Established in 1988 through collaboration between the Centre for Research on the Epidemiology of Disasters (CRED) and the World Health Organization (WHO), EM-DAT consolidates data from diverse sources including UN agencies, non-governmental organisations, and research institutes. CRED, affiliated with the University of Louvain and supported by the United States Agency for International Development (USAID), upholds the data's credibility and reliability. The full data citation is at the <a href="#data-citation">bottom of the page</a>.</p>
             <p>It is worth noting that events predating 2000 are categorised as <em>"Historic"</em> by CRED and may exhibit a lower level of quality. This phenomenon, termed <em>time bias</em>, is elucidated further <a href="https://doc.emdat.be/docs/known-issues-and-limitations/specific-biases/#time-bias">here</a>.</p>
             <p>CRED defines a disaster as <em>“a situation or event that overwhelms local capacity, necessitating a request at the national or international level for external assistance; it is an unforeseen and often sudden event that causes great damage, destruction and human suffering.”</em> The disasters in this dataset meet at least one of the following criteria:</p>
             <ul>
@@ -98,6 +98,7 @@
                             </select>
                         </div>
                     </div>
+                    <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>
     
@@ -129,6 +130,7 @@
                         <span id="yearLabel">1980</span>
                     </div>
                     <p class="timeline-note" id="bubble-time-note">EM-DAT's records before 2000 are less complete, so the early years understate deaths, damage and people affected.</p>
+                    <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>
     
@@ -199,6 +201,7 @@
                     </span>
                 </div>
                 <div id="bar-chart-race-container"></div>
+                    <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>
     
@@ -238,6 +241,7 @@
                     </div>
                     <div id="chart-sankey" class="chart"></div>
                     <div id="tooltip-sankey" class="tooltip chart-tooltip"></div>
+                    <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>
     
@@ -307,6 +311,7 @@
                             </div>
                         </template>
                     </div>
+                    <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>
     
@@ -376,7 +381,7 @@
     <footer>
         <div class="footer-inner">
             <p>COM-480 Data Visualization · EPFL · 2024</p>
-            <p>Data: <a href="https://www.emdat.be/">EM-DAT</a>, CRED / UCLouvain</p>
+            <p id="data-citation">EM-DAT data: Emergency Events Database, UCLouvain / CRED, Brussels, Belgium, accessed on 2024-03-26, <a href="https://www.emdat.be/">https://www.emdat.be/</a></p>
             <p><a href="https://github.com/AfroDeivid/project-2024-DisasterClass">Source on GitHub</a> · <a href="course/process_book.pdf">Process book (PDF)</a></p>
         </div>
     </footer>
