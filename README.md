@@ -28,6 +28,17 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Then open http://localhost:8000/. `--bind 127.0.0.1` keeps the server to your own machine: without it, anyone on the same network can open it, including the EM-DAT source files in `data/source/` that the licence says not to share.
 
+## Checking the page
+
+There is no test suite. Instead, one script loads the page in a headless browser and checks every chart: that it draws and answers its controls, with no error in the console, plus the error state ("Try again" after a failed load), the race chart in a time zone west of Greenwich, and the phone layout. It serves the repository itself, on 127.0.0.1.
+
+```
+uv run --with playwright python -m playwright install chromium   # once
+uv run --with playwright python scripts/check_page.py
+```
+
+It prints one line per check and exits with an error if any failed. Run it after every change.
+
 ## Repository layout
 
 | Path | Contents |
@@ -40,6 +51,8 @@ Then open http://localhost:8000/. `--bind 127.0.0.1` keeps the server to your ow
 | `data/` | Files the page loads: `emdat-site.csv` (the EM-DAT rows, trimmed to the columns the charts use), `countries-50m.json` (world map), and the pre-aggregated `bubble.json` and `sankey.csv` |
 | `data/source/` | Not in the repository (see [Data](#data)): the raw EM-DAT export (`.xlsx`), the processed full export `emdat_data.csv` and a country code table, which the build and the notebooks read |
 | `scripts/build_site_data.py` | Builds `data/emdat-site.csv`, `data/bubble.json` and `data/sankey.csv` from `data/source/emdat_data.csv` |
+| `scripts/place_events.py` | Decides where each event sits on the spike map (see [below](#how-events-are-placed-on-the-spike-map)) |
+| `scripts/check_page.py` | Checks the page in a headless browser (see [Checking the page](#checking-the-page)) |
 | `notebooks/` | Exploratory data analysis and the geocoding of event locations (pandas, geopy), with the EDA figures |
 | `course/` | The original course deliverables |
 

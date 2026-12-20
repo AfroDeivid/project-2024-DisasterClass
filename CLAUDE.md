@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An EPFL COM-480 Data Visualization course project: one static web page (`index.html` + `style.css`) with five interactive D3 v7 charts built on the EM-DAT disaster database. This repo is David Friou's fork (`origin` = `AfroDeivid/project-2024-DisasterClass`), a later rework of the course project. GitHub Pages serves it from `master` at https://afrodeivid.github.io/project-2024-DisasterClass/. The course org's site, https://com-480-data-visualization.github.io/project-2024-DisasterClass/, keeps the original 2024 submission. Pushing here does not change it, and the page's team-section note links to it on purpose.
 
-There is no build step, package manager, linter or test suite. Libraries load from CDNs in `index.html`: d3 v7, topojson 3, d3-sankey 0.12.3, Font Awesome 5 and Google Fonts.
+There is no build step, package manager, linter or unit test; `scripts/check_page.py` checks the page in a headless browser (see below). Libraries load from CDNs in `index.html`: d3 v7, topojson 3, d3-sankey 0.12.3, Font Awesome 5 and Google Fonts.
 
 ## Running locally
 
@@ -16,7 +16,9 @@ The charts fetch CSV/JSON files, so opening `index.html` over `file://` fails. S
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000/. Always bind to 127.0.0.1: the served root includes `data/source/`, which EM-DAT's licence forbids sharing, and a bare `http.server` listens on the whole network. To check a change, load the page in a browser and look at the console. Nothing else verifies the code.
+Then open http://localhost:8000/. Always bind to 127.0.0.1: the served root includes `data/source/`, which EM-DAT's licence forbids sharing, and a bare `http.server` listens on the whole network.
+
+To check a change, run `uv run --with playwright python scripts/check_page.py` (once before: `uv run --with playwright python -m playwright install chromium`). It serves the repo itself on a free port, loads the page headless and checks every chart (drawn, controls answer, no console error), the error state and its "Try again", the race chart in America/New_York, and the 400 px layout; exit code 1 if any check failed. Add a check there when you add a chart or a control. For what it can't see (how a change looks), take screenshots into the scratchpad.
 
 ## Architecture
 
