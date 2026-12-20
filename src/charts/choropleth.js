@@ -1,6 +1,7 @@
 import { DataCache } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
+import { ChartStatus } from "../shared/status.js";
 
 class World_Map {
     constructor(svg_element_id) {
@@ -52,12 +53,19 @@ class World_Map {
     }
 
     async loadData() {
+        const panel = this.svg.node().closest('.chart-panel');
+        if (!this.loaded) ChartStatus.loading(panel);
+        let data;
         try {
-            const data = await DataCache.csv(this.data_file);
-            this.processData(data);
+            data = await DataCache.csv(this.data_file);
         } catch (error) {
-            console.error("Failed to load or process data: ", error);
+            console.error("Failed to load data: ", error);
+            ChartStatus.error(panel, () => this.loadData());
+            return;
         }
+        this.loaded = true;
+        ChartStatus.clear(panel);
+        this.processData(data);
     }
 
     processData(data) {

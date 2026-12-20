@@ -82,6 +82,7 @@
                             <span id="currentYear"></span>
                         </div>
                         <p class="timeline-note" id="spike-time-note">EM-DAT's records before 2000 are less complete, so the early years show fewer disasters than really happened. Part of the rise over time comes from better recording.</p>
+                        <p class="measure-note" id="spike-measure-note" hidden></p>
                     </div>
                     <div id="legends">
                         <div id="colorLegend"></div>
@@ -140,7 +141,7 @@
                     Having looked at disasters year by year, we now look at how their toll adds up over time, with an animated bar chart that accumulates the damage and the human cost of disasters.
                 </p>
                 <p>
-                    This bar chart updates over time, showcasing the cumulative totals for your chosen variable, such as total damages, total deaths, or total affected individuals. The bars expand to reflect the growing numbers as each disaster is accounted for up to the year 2024.
+                    This bar chart updates over time, showcasing the cumulative totals for your chosen variable, such as total damages, total deaths, or total affected individuals. The bars expand to reflect the growing numbers as each disaster is accounted for, up to the latest year with data for that variable.
                 </p>
                 <p>
                     You can customize the chart to display data by disaster subgroup or by country. When selecting disaster subgroups, the bars represent the accumulation of your chosen variable for specific types of disasters, such as ground movement, drought, or tropical cyclones. If you choose to view by country, the bars will show the cumulative impact of all disasters within each country.
@@ -149,15 +150,15 @@
                     This makes it possible to compare the effects of different types of disasters, or the overall burden carried by different countries. Watching the totals grow shows which regions have been hit hardest and which types of disasters account for most of the toll over time.
                 </p>
                 <p>
-                    Choose what to show, then press Start to follow the cumulative impact of disasters up to 2024. The order of the bars is not a ranking to be won: each bar stands for lives, homes and livelihoods lost, and the chart only shows where that burden has fallen most heavily.
+                    Choose what to show, then press Start to follow the cumulative impact of disasters up to the latest year with data. The order of the bars is not a ranking to be won: each bar stands for lives, homes and livelihoods lost, and the chart only shows where that burden has fallen most heavily.
                 </p>
                 <div class="chart-panel race-panel">
                 <div class="control-bar">
                     <span class="field">
                     <label for="onlyNonHistoric">Years:</label>
                     <select id="onlyNonHistoric">
-                        <option value="true" selected>2000-2024 (more complete records)</option>
-                        <option value="false">1900-2024 (includes less complete early records)</option>
+                        <option value="true" selected>From 2000 (more complete records)</option>
+                        <option value="false">From 1900 (includes less complete early records)</option>
                     </select>
                     </span>
 
@@ -201,6 +202,7 @@
                     </span>
                 </div>
                 <div id="bar-chart-race-container"></div>
+                <p class="measure-note" id="race-measure-note" hidden></p>
                     <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>
             </div>

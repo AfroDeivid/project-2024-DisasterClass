@@ -1,6 +1,7 @@
 import { DataCache } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
+import { ChartStatus } from "../shared/status.js";
 
 export class BarChartRace {
   // Heavily inspired by : https://observablehq.com/@d3/bar-chart-race-explained
@@ -48,8 +49,17 @@ export class BarChartRace {
   }
 
   async initChart() {
-      // const data = await d3.csv(this.dataUrl, d3.autoType);
-      const data = await this.preProcessCsvData(this.dataUrl)
+      const panel = this.container.closest('.chart-panel');
+      ChartStatus.loading(panel);
+      let data;
+      try {
+        data = await this.preProcessCsvData(this.dataUrl);
+      } catch (error) {
+        console.error("Failed to load data: ", error);
+        ChartStatus.error(panel, () => this.initChart());
+        return;
+      }
+      ChartStatus.clear(panel);
       this.names = new Set(data.map(d => d.name));
       this.datevalues = Array.from(d3.rollup(data, ([d]) => d.value, d => +d.date, d => d.name))
           .map(([date, data]) => [new Date(date), data])
@@ -97,8 +107,20 @@ export class BarChartRace {
       }
   }
 
+  // A measure can stop before the rest of the data (inflation-adjusted damage ends in 2022,
+  // aid contributions in 2018): the race then ends at its last year, and a note says so.
+  updateMeasureNote(lastYear, dataEnd) {
+    const note = document.getElementById('race-measure-note');
+    if (!note) return;
+    const select = document.getElementById('xVariable');
+    const label = select ? select.selectedOptions[0].textContent : this.xVariable;
+    note.textContent = `${label}: this EM-DAT export has no figures after ${lastYear}, so the race ends there.`;
+    note.hidden = lastYear >= dataEnd;
+  }
+
   async preProcessCsvData(csvUrl) {
     let data = await DataCache.csv(csvUrl);
+    const dataEnd = d3.max(data, d => +d['Start Year']);
   
     // Filtering data based on conditions
     if (this.onlyNonHistoric) {
@@ -112,7 +134,7 @@ export class BarChartRace {
     // Mapping data and filtering out invalid entries
     let subData = data.map(d => ({
       date: new Date(`${d['Start Year']}-01-01`), // Adjusted to include January 1st
-      value: +d[this.xVariable],
+      value: d[this.xVariable] === '' ? NaN : +d[this.xVariable], // empty is missing data, not zero
       name: d[this.yVariable],
       category: d[this.hueVariable]
     })).filter(d => !isNaN(d.date) && !isNaN(d.value) && d.name && d.category);
@@ -134,6 +156,7 @@ export class BarChartRace {
     const years = nestedData.map(d => d.date.getFullYear());
     const minYear = Math.min(...years);
     const maxYear = Math.max(...years);
+    this.updateMeasureNote(maxYear, dataEnd);
   
     // Step 2: Get unique names
     const names = [...new Set(nestedData.map(d => d.name))];

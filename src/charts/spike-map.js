@@ -1,6 +1,7 @@
 import { DataCache } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
+import { ChartStatus } from "../shared/status.js";
 
 class SpikeMap {
     constructor(svg_element_id) {
@@ -18,7 +19,6 @@ class SpikeMap {
 
         await this.initSVG();
         await this.loadData();
-        this.attachEventListeners();
     }
 
     async initSVG() {
@@ -67,28 +67,37 @@ class SpikeMap {
     }
 
     async loadData() {
+        const panel = document.getElementById(this.svg_element_id).closest('.chart-panel');
+        ChartStatus.loading(panel);
+        let mapData, data;
         try {
-            const [mapData, data] = await Promise.all([
+            [mapData, data] = await Promise.all([
                 DataCache.json(this.map_file),
                 DataCache.csv(this.data_file)
             ]);
-            this.map = mapData;
-            this.rawData = data.filter(d => 
-                d.Latitude && d.Longitude && // Checks if latitude and longitude exist and are truthy
-                d.Latitude.toLowerCase() !== 'none' && d.Longitude.toLowerCase() !== 'none' && // Exclude 'None' values
-                !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude)) // Ensure values are not NaN
-            );
-
-            this.processData();
-            this.setupVisualization();
         } catch (error) {
             console.error("Failed to load data: ", error);
+            ChartStatus.error(panel, () => this.loadData());
+            return;
         }
+        ChartStatus.clear(panel);
+
+        this.map = mapData;
+        this.rawData = data.filter(d => 
+            d.Latitude && d.Longitude && // Checks if latitude and longitude exist and are truthy
+            d.Latitude.toLowerCase() !== 'none' && d.Longitude.toLowerCase() !== 'none' && // Exclude 'None' values
+            !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude)) // Ensure values are not NaN
+        );
+
+        this.processData();
+        this.setupVisualization();
+        this.attachEventListeners();
     }
 
     processData() {
         this.data = this.rawData
-            .filter(d => !isNaN(+d[this.currentMagnitude]))  // Check if the current attribute is a valid number
+            // Only events with a value for this measure: an empty value is missing data, not zero
+            .filter(d => d[this.currentMagnitude] !== '' && !isNaN(+d[this.currentMagnitude]))
             .map(d => this.formatData({ ...d }));  // copy: the rows are shared with other charts
     }
 
@@ -132,7 +141,7 @@ class SpikeMap {
             .attr("stroke", "#333")
             .attr("stroke-width", 0.5);
 
-        this.drawSpikes(this.data[0].date);
+        this.drawSpikes(d3.min(this.data, d => d.date));
     }
 
     drawSpikes(filterDate) {
@@ -384,8 +393,7 @@ class SpikeMap {
     }
 
     updateTimeRange() {
-        const minDate = this.data[0].date;
-        const maxDate = this.data[this.data.length - 1].date;
+        const [minDate, maxDate] = d3.extent(this.data, d => d.date);
         const slider = document.getElementById('timeSlider');
         slider.min = minDate.getTime();
         slider.max = maxDate.getTime();
@@ -397,6 +405,17 @@ class SpikeMap {
         slider.parentElement.style.setProperty('--at', Math.max(0, Math.min(1, at)));
 
         this.updateCurrentYearLabel(minDate.getFullYear());
+        this.updateMeasureNote(maxDate.getFullYear());
+    }
+
+    // A measure can stop before the rest of the data (inflation-adjusted damage ends in
+    // 2022): the timeline then ends at its last year, and a note under the map says so.
+    updateMeasureNote(lastYear) {
+        const dataEnd = d3.max(this.rawData, d => +d["Start Year"]);
+        const note = document.getElementById('spike-measure-note');
+        const label = document.getElementById('magnitudeSelect').selectedOptions[0].textContent;
+        note.textContent = `${label}: this EM-DAT export has no figures after ${lastYear}, so the timeline ends there.`;
+        note.hidden = lastYear >= dataEnd;
     }
 
     updateCurrentYearLabel(year) {

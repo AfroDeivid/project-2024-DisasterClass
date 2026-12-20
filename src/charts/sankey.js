@@ -1,13 +1,14 @@
 import { DataCache } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
+import { ChartStatus } from "../shared/status.js";
 
 const margin = {top: 10, right: 10, bottom: 10, left: 10};
 const width = 960 - margin.left - margin.right;
 const height = 600 - margin.top - margin.bottom;
 
 // Created by initSankey()
-let svg, tooltip;
+let svg, tooltip, loaded = false;
 
 function createSvg() {
     return d3.select("#chart-sankey").append("svg")
@@ -50,7 +51,12 @@ function updateChart() {
 
     const selectedHemisphere = document.querySelector('input[name="hemisphere"]:checked').value;
 
+    const panel = document.getElementById('chart-sankey').closest('.chart-panel');
+    if (!loaded) ChartStatus.loading(panel);
+
     DataCache.csv("data/sankey.csv").then(data => {
+        loaded = true;
+        ChartStatus.clear(panel);
         data = data.filter(d => selectedDisasters.includes(d["Disaster Type"]) && d["Hemisphere"] === selectedHemisphere);
 
         const graph = {nodes: [], links: []};
@@ -157,6 +163,9 @@ function updateChart() {
 
         node.append("title")
             .text(d => `${d.name}\n${d.value}`);
+    }, error => { // a failed load only, not an error while drawing
+        console.error("Failed to load data: ", error);
+        ChartStatus.error(panel, updateChart);
     });
 }
 

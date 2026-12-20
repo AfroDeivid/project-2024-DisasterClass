@@ -1,10 +1,22 @@
 import { DataCache } from "../shared/data.js";
 import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
+import { ChartStatus } from "../shared/status.js";
 
 // Bubble chart: one bubble per natural disaster type and year (built by scripts/build_site_data.py).
 export function initBubble() {
-    return DataCache.json('data/bubble.json').then(drawBubbleChart);
+    const panel = document.getElementById('chart-bubble').closest('.chart-panel');
+    ChartStatus.loading(panel);
+    // The second handler catches only a failed load, not an error while drawing
+    return DataCache.json('data/bubble.json').then(
+        data => {
+            ChartStatus.clear(panel);
+            drawBubbleChart(data);
+        },
+        error => {
+            console.error("Failed to load data: ", error);
+            ChartStatus.error(panel, initBubble);
+        });
 }
 
 function drawBubbleChart(data) {

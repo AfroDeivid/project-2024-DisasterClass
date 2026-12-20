@@ -524,6 +524,45 @@ section + section {
     color: inherit;
 }
 
+/* Note shown when the chosen measure has no data in the last years (set by the chart) */
+.measure-note {
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* Loading and error messages over a chart panel (src/shared/status.js) */
+.chart-panel.has-status {
+    position: relative;
+}
+
+.chart-status {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: var(--gutter);
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.chart-status p {
+    margin: 0;
+    max-width: 36ch;
+    font-size: 0.9375rem;
+    color: var(--muted);
+}
+
+.chart-status[role="alert"] p {
+    color: var(--ink);
+}
+
 /* ---------- Chart tooltips (one style for every chart, see src/shared/tooltip.js) ---------- */
 .chart-tooltip {
     position: absolute;
