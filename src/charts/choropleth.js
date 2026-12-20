@@ -115,7 +115,7 @@ class World_Map {
     getColorScale() {
         const maxPercentage = d3.max(Array.from(this.dataMap.values(), value => +value));  // Ensure values are numbers
         
-        // Subgroup view: a light-to-dark ramp in that subgroup's colour (shared palette, src/palette.js).
+        // Subgroup view: a light-to-dark ramp in that subgroup's colour (shared palette, src/shared/palette.js).
         // Aid view: one neutral single-hue ramp, since it shows "how much", not a disaster category.
         if (this.currentViewMode === 'disasterType') {
             return d3.scaleSequentialLog(DisasterPalette.ramp(this.currentMetric)).domain([1, maxPercentage]);

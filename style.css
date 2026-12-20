@@ -512,7 +512,7 @@ section + section {
     border-left-color: var(--ink);
 }
 
-/* ---------- Chart tooltips (one style for every chart, see src/tooltip.js) ---------- */
+/* ---------- Chart tooltips (one style for every chart, see src/shared/tooltip.js) ---------- */
 .chart-tooltip {
     position: absolute;
     z-index: 1100;
@@ -1238,7 +1238,7 @@ footer a {
 }
 
 /* ---------- Reduced motion ---------- */
-/* The charts' own animations check the same setting (src/bubble/bubble.js, src/race/BarChartRace.js). */
+/* The charts' own animations check the same setting (src/charts/bubble.js, src/charts/bar-chart-race.js). */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

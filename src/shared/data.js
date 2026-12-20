@@ -1,6 +1,6 @@
 // Shared data loader: each file is fetched and parsed once, then shared by all charts.
-// The spike map, the choropleth and the bar chart race all read data/emdat_data.csv
-// (about 10 MB), and the two maps both read data/countries-50m.json.
+// The spike map, the choropleth and the bar chart race all read data/emdat-site.csv
+// (about 3.8 MB), and the two maps both read data/countries-50m.json.
 // Charts must treat the returned rows as read-only (copy a row before changing it).
 const DataCache = (() => {
     const cache = new Map();

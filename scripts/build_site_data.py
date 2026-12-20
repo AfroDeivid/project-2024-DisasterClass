@@ -1,12 +1,12 @@
-"""Build the data files the web page loads, from data/emdat_data.csv.
+"""Build the data files the web page loads, from data/source/emdat_data.csv.
 
     uv run python scripts/build_site_data.py
 
 Writes:
-- data/emdat_site.csv: every row of emdat_data.csv, but only the columns the charts
+- data/emdat-site.csv: every row of emdat_data.csv, but only the columns the charts
   read (spike map, choropleth, bar chart race), and whole numbers written without
   a trailing ".0". About a quarter of the size of the full file.
-- src/bubble/disasters.json: per natural disaster type and start year, the sums of
+- data/bubble.json: per natural disaster type and start year, the sums of
   economic damage, people affected and deaths, for the bubble chart.
 
 Run it again after changing emdat_data.csv, or after a chart starts to read a new
@@ -19,14 +19,14 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "data" / "emdat_data.csv"
-SITE_CSV = ROOT / "data" / "emdat_site.csv"
-BUBBLE_JSON = ROOT / "src" / "bubble" / "disasters.json"
+SOURCE = ROOT / "data" / "source" / "emdat_data.csv"
+SITE_CSV = ROOT / "data" / "emdat-site.csv"
+BUBBLE_JSON = ROOT / "data" / "bubble.json"
 
 DAMAGE = "Total Damage, Adjusted ('000 US$)"
 
-# Columns read by src/spike_map.js, src/choropleth.js and src/race/BarChartRace.js,
-# including every option of their dropdowns in index.html.
+# Columns read by src/charts/spike-map.js, src/charts/choropleth.js and
+# src/charts/bar-chart-race.js, including every option of their dropdowns in index.html.
 SITE_COLUMNS = [
     "DisNo.",
     "Historic",

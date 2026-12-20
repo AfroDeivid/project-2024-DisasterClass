@@ -177,7 +177,7 @@ class BarChartRace {
   }
 
   getColorScale(data) {
-      // Shared colours (src/palette.js): disaster subgroups, or continents for countries
+      // Shared colours (src/shared/palette.js): disaster subgroups, or continents for countries
       const scale = this.hueVariable === 'Region' ? DisasterPalette.region : DisasterPalette.subgroup;
       const categoryByName = new Map(data.map(d => [d.name, d.category]));
       return d => scale(d.category !== undefined ? d.category : categoryByName.get(d.name));

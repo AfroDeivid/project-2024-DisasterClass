@@ -24,7 +24,7 @@ const sankey = d3.sankey()
     })
     .extent([[1, 1], [width - 1, height - 5]]);
 
-// Shared colours (src/palette.js): disaster types coloured, months neutral
+// Shared colours (src/shared/palette.js): disaster types coloured, months neutral
 const color = name => monthOrder.includes(name) ? DisasterPalette.neutral : DisasterPalette.type(name);
 
 // Tooltip
@@ -44,7 +44,7 @@ function updateChart() {
 
     const selectedHemisphere = document.querySelector('input[name="hemisphere"]:checked').value;
 
-    DataCache.csv("src/sankey/disasters.csv").then(data => {
+    DataCache.csv("data/sankey.csv").then(data => {
         data = data.filter(d => selectedDisasters.includes(d["Disaster Type"]) && d["Hemisphere"] === selectedHemisphere);
 
         const graph = {nodes: [], links: []};

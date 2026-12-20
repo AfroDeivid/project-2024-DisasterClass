@@ -1,4 +1,4 @@
-const csvUrl = "data/emdat_site.csv";
+const csvUrl = "data/emdat-site.csv";
 let chart;
 
 // Function to initialize the chart with default values

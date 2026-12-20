@@ -1,5 +1,5 @@
 // Bubble chart: one bubble per natural disaster type and year (built by scripts/build_site_data.py).
-d3.json('src/bubble/disasters.json').then(data => {
+d3.json('data/bubble.json').then(data => {
     const margin = {top: 20, right: 30, bottom: 80, left: 80}, // Increased bottom margin
           width = 1000 - margin.left - margin.right,
           height = 600 - margin.top - margin.bottom;
@@ -19,7 +19,7 @@ d3.json('src/bubble/disasters.json').then(data => {
                   .append("g")
                   .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    // Colours per disaster type, shared with the other charts (src/palette.js)
+    // Colours per disaster type, shared with the other charts (src/shared/palette.js)
     const disasterColor = type => DisasterPalette.type(type);
 
     function parseData(data) {

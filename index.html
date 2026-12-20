@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
-    <link rel="icon" href="src/icons/favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="src/icons/favicon.png" type="image/png" sizes="32x32">
-    <link rel="apple-touch-icon" href="src/icons/apple-touch-icon.png">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/icons/favicon.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
 </head>
@@ -71,7 +71,7 @@
                 <p class="note"><strong>Important Note:</strong> Data on disasters can be complex and sensitive, often leading to incomplete datasets. For this visualization, we were only able to retrieve 60% of the geo-coordinates, and not all disasters have complete information across all types of magnitude. Consequently, some disasters may not appear, or may disappear, as you change the magnitude variable.</p>
                 <div id="main-container_spike" class="chart-panel">
                     <div id="map-and-controls">
-                        <svg id="spike_map" csv-path="data/emdat_site.csv" map-path="data/countries-50m.json"
+                        <svg id="spike_map" csv-path="data/emdat-site.csv" map-path="data/countries-50m.json"
                              role="img" aria-label="World map with one spike per disaster, placed where it happened. The height of a spike shows the measure chosen next to the map, and its colour the disaster subgroup. Use the play button or the year slider to move through time."></svg>
                         <div id="controls">
                             <button id="playButton" title="Play" aria-label="Play"><i class="fas fa-play" aria-hidden="true"></i></button>
@@ -282,7 +282,7 @@
                             </div>
                         </div>
                         <div class="chart-scroll">
-                        <svg id="choropleth_map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" csv-path="data/emdat_site.csv" map-path="data/countries-50m.json"
+                        <svg id="choropleth_map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" csv-path="data/emdat-site.csv" map-path="data/countries-50m.json"
                              role="img" aria-label="World map shading each country by the percentage of its disasters in the chosen category, from light (low) to dark (high). Hatched countries have no data."></svg>
                         </div>
                     </div>
@@ -317,28 +317,28 @@
             <p>Behind every spike, bubble and bar on this page are people who lost their lives, their homes or their livelihoods. Much of the response to disasters, from emergency relief to long-term reconstruction, depends on voluntary donations. If these visualizations have made the scale of the problem more tangible, these established organisations are good places to learn more and to give:</p>
             <ul class="help-list">
                 <li>
-                    <img class="help-logo" src="src/icons/orgs/ifrc.svg" alt="" width="44" height="44">
+                    <img class="help-logo" src="assets/icons/orgs/ifrc.svg" alt="" width="44" height="44">
                     <div>
                         <a href="https://www.ifrc.org/">International Federation of Red Cross and Red Crescent Societies (IFRC)</a>
                         <span>Supports national Red Cross and Red Crescent societies as they respond to disasters around the world.</span>
                     </div>
                 </li>
                 <li>
-                    <img class="help-logo" src="src/icons/orgs/cerf.png" alt="" width="44" height="44">
+                    <img class="help-logo" src="assets/icons/orgs/cerf.png" alt="" width="44" height="44">
                     <div>
                         <a href="https://cerf.un.org/">UN Central Emergency Response Fund (CERF)</a>
                         <span>A pooled fund that allows the United Nations to respond quickly when a crisis strikes.</span>
                     </div>
                 </li>
                 <li>
-                    <img class="help-logo" src="src/icons/orgs/msf.png" alt="" width="44" height="44">
+                    <img class="help-logo" src="assets/icons/orgs/msf.png" alt="" width="44" height="44">
                     <div>
                         <a href="https://www.msf.org/">Médecins Sans Frontières (MSF)</a>
                         <span>Provides emergency medical care to people affected by disasters and crises.</span>
                     </div>
                 </li>
                 <li>
-                    <img class="help-logo" src="src/icons/orgs/reliefweb.png" alt="" width="44" height="44">
+                    <img class="help-logo" src="assets/icons/orgs/reliefweb.png" alt="" width="44" height="44">
                     <div>
                         <a href="https://reliefweb.int/">ReliefWeb</a>
                         <span>Up-to-date information on current disasters and humanitarian appeals, run by UN OCHA.</span>
@@ -352,17 +352,17 @@
             <h2>Team</h2>
             <div class="members-container">
                 <div class="member">
-                    <img src="src/photos/David.jpg" alt="David Friou">
+                    <img src="assets/photos/david.jpg" alt="David Friou">
                     <h3>David Friou</h3>
                     <p>Studying for his master's in Neuro-Engineering and Computational Neurosciences at EPFL. Bachelor's degree in Life Sciences Engineering from EPFL. </p>
                 </div>
                 <div class="member">
-                    <img src="src/photos/Elias.jpeg" alt="Elias Hörnberg">
+                    <img src="assets/photos/elias.jpeg" alt="Elias Hörnberg">
                     <h3>Elias Hörnberg</h3>
                     <p>Studying for his master's in AI and Machine Learning, exchange semester at EPFL. Bachelor's degree in Computer Science from Linköping University, Sweden.</p>
                 </div>
                 <div class="member">
-                    <img src="src/photos/Wesley.jpeg" alt="Wesley Monteith-Finas">
+                    <img src="assets/photos/wesley.jpeg" alt="Wesley Monteith-Finas">
                     <h3>Wesley Monteith-Finas</h3>
                     <p>Studying for his master's in Neuro-Engineering and Computational Neurosciences at EPFL. Bachelor's degree in Life Sciences Engineering from EPFL. </p>
                 </div>
@@ -377,7 +377,7 @@
         <div class="footer-inner">
             <p>COM-480 Data Visualization · EPFL · 2024</p>
             <p>Data: <a href="https://www.emdat.be/">EM-DAT</a>, CRED / UCLouvain</p>
-            <p><a href="https://github.com/AfroDeivid/project-2024-DisasterClass">Source on GitHub</a> · <a href="process_book.pdf">Process book (PDF)</a></p>
+            <p><a href="https://github.com/AfroDeivid/project-2024-DisasterClass">Source on GitHub</a> · <a href="course/process_book.pdf">Process book (PDF)</a></p>
         </div>
     </footer>
     
@@ -386,16 +386,16 @@
 
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson@3"></script>
-    <script src="src/data.js"></script>
-    <script src="src/palette.js"></script>
-    <script src="src/tooltip.js"></script>
-    <script src="src/spike_map.js"></script>
-    <script src="src/choropleth.js"></script>
-    <script src="src/race/BarChartRace.js"></script>
-    <script src="src/race/main.js"></script>
+    <script src="src/shared/data.js"></script>
+    <script src="src/shared/palette.js"></script>
+    <script src="src/shared/tooltip.js"></script>
+    <script src="src/charts/spike-map.js"></script>
+    <script src="src/charts/choropleth.js"></script>
+    <script src="src/charts/bar-chart-race.js"></script>
+    <script src="src/charts/race-controls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
-    <script src="src/sankey/sankey.js"></script>
-    <script src="src/bubble/bubble.js"></script>
+    <script src="src/charts/sankey.js"></script>
+    <script src="src/charts/bubble.js"></script>
     
     <script>
         // Smooth scroll to anchor links

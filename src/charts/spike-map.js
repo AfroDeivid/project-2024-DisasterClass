@@ -34,7 +34,7 @@ class SpikeMap {
             this.mapGroup = this.svg.append("g").attr("class", "map");
             this.spikesGroup = this.svg.append("g").attr("class", "spikes");
 
-            // Colours per disaster subgroup, shared with the other charts (src/palette.js)
+            // Colours per disaster subgroup, shared with the other charts (src/shared/palette.js)
             this.colorScale = DisasterPalette.subgroup;
 
             this.svg.call(d3.zoom()
