@@ -81,15 +81,6 @@
                             </div>
                             <span id="currentYear"></span>
                         </div>
-                        <p class="timeline-note" id="spike-time-note">EM-DAT's records before 2000 are less complete, so the early years show fewer disasters than really happened. Part of the rise over time comes from better recording.</p>
-                        <p class="chart-note" id="spike-location-note" hidden></p>
-                        <p class="chart-note" id="spike-measure-note" hidden></p>
-                        <details class="chart-details">
-                            <summary>About the positions</summary>
-                            <p>EM-DAT gives exact coordinates for only some disasters. The others are placed from their place names or, for natural disasters since 2000, at the centre of their <em>administrative units</em>: the provinces or districts EM-DAT lists as affected, with boundaries from the UN's Global Administrative Unit Layers (GAUL).</p>
-                            <p>Each spike's tooltip says which: <strong>EM-DAT coordinates</strong>; <strong>corrected</strong>, when an obvious entry error such as a missing minus sign was fixed; <strong>found from the place name</strong>; or <strong>centre of the affected provinces or districts</strong>, marked approximate when there are several. Positions far outside the event's country were dropped.</p>
-                            <p>A spike marks roughly where a disaster struck, not how far it spread, and its height is the event's whole toll in that country. <a href="https://github.com/AfroDeivid/project-2024-DisasterClass#how-events-are-placed-on-the-spike-map">How events are placed, in detail</a></p>
-                        </details>
                     </div>
                     <div id="legends">
                         <div id="colorLegend"></div>
@@ -105,6 +96,15 @@
                                 <!-- Add other options as needed -->
                             </select>
                         </div>
+                    </div>
+                    <div id="spike-notes">
+                        <p class="timeline-note" id="spike-time-note">EM-DAT's records before 2000 are less complete, so the early years show fewer disasters than really happened.</p>
+                        <p class="chart-note" id="spike-measure-note" hidden></p>
+                        <details class="chart-details">
+                            <summary id="spike-location-summary">Only disasters with a known position are on the map.</summary>
+                            <p id="spike-location-detail">EM-DAT gives exact coordinates for only some disasters. The others are placed from their place names or, for natural disasters since 2000, at the centre of the provinces or districts EM-DAT lists as affected (boundaries from the UN's Global Administrative Unit Layers, GAUL). Older, technological and epidemic events often have neither, so they are missing.</p>
+                            <p>Each spike's tooltip says how it was placed. A spike marks roughly where a disaster struck, not how far it spread, and its height is the event's whole toll in that country. <a href="https://github.com/AfroDeivid/project-2024-DisasterClass#how-events-are-placed-on-the-spike-map" target="_blank" rel="noopener">How events are placed, in detail</a></p>
+                        </details>
                     </div>
                     <p class="chart-source">Source: EM-DAT data, 2024, <a href="https://www.emdat.be/">www.emdat.be</a></p>
                 </div>

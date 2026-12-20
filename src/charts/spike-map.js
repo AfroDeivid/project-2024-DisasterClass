@@ -7,9 +7,9 @@ import { ChartStatus } from "../shared/status.js";
 function placementLabel(placement) {
     if (placement === 'E') return "EM-DAT coordinates";
     if (placement === 'C') return "EM-DAT coordinates, corrected (a flipped or swapped value)";
-    if (placement === 'G') return "found from the place name";
-    if (placement === '1') return "centre of the affected province or district";
-    return `approximate: centre of the ${placement} affected provinces or districts`;
+    if (placement === 'G') return "Found from the place name";
+    if (placement === '1') return "Centre of the affected province or district";
+    return `Approximate: centre of the ${placement} affected provinces or districts`;
 }
 
 class SpikeMap {
@@ -420,10 +420,9 @@ class SpikeMap {
         this.updateMeasureNote(maxDate.getFullYear());
     }
 
-    // Not every event has a position, so the map leaves some out. EM-DAT gives exact
-    // coordinates for few events; the others were geocoded from their place names or, for
-    // natural disasters since 2000, placed at the centre of the provinces EM-DAT lists
-    // (scripts/place_events.py). Say how much of the total the map holds.
+    // Not every event has a position, so the map leaves some out (see "About the
+    // positions" under the map and scripts/place_events.py). The box's one-line title says
+    // how much of the total the map holds; its first paragraph starts with the counts.
     updateLocationNote(rows) {
         const located = d => d.Latitude !== '' && d.Longitude !== ''
             && !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude));
@@ -431,14 +430,15 @@ class SpikeMap {
         const placed = rows.filter(located);
         const share = column => d3.sum(placed, d => +d[column] || 0) / d3.sum(rows, d => +d[column] || 0);
 
-        const note = document.getElementById('spike-location-note');
-        note.textContent = `The map shows ${percent(placed.length / rows.length)} of the disasters `
-            + `(${ChartTooltip.number(placed.length)} of ${ChartTooltip.number(rows.length)}): those with a position. `
-            + `Natural disasters since 2000 sit at the centre of the provinces EM-DAT lists for them; `
-            + `older, technological and epidemic events often have none and are missing. `
-            + `The map holds ${percent(share("Total Affected"))} of all people affected `
-            + `and ${percent(share("Total Deaths"))} of all deaths.`;
-        note.hidden = false;
+        document.getElementById('spike-location-summary').textContent =
+            `The map shows ${percent(placed.length / rows.length)} of the disasters, `
+            + `${percent(share("Total Affected"))} of the people affected and ${percent(share("Total Deaths"))} of the deaths.`;
+        const detail = document.getElementById('spike-location-detail');
+        if (!detail.dataset.counted) {
+            detail.textContent = `Only disasters with a position appear: ${ChartTooltip.number(placed.length)} `
+                + `of ${ChartTooltip.number(rows.length)}. ` + detail.textContent;
+            detail.dataset.counted = 'yes';
+        }
     }
 
     // A measure can stop before the rest of the data (inflation-adjusted damage ends in

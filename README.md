@@ -73,9 +73,9 @@ The spike map needs one point per event, but EM-DAT records where a disaster hap
 |---|---|---|
 | EM-DAT coordinates | 2,716 | EM-DAT's own latitude and longitude. |
 | EM-DAT coordinates, corrected | 28 | EM-DAT's coordinates with an obvious entry error fixed (see the checks below). |
-| found from the place name | 7,924 | Geocoded in 2024 from EM-DAT's free-text location with OpenStreetMap's geocoder (`notebooks/get_maps_coordinates.ipynb`). |
-| centre of the affected province or district | 1,684 | The centre of the one administrative unit EM-DAT lists for the event. |
-| approximate: centre of the *n* affected provinces or districts | 4,425 | The centre of the units EM-DAT lists, weighted by their area. |
+| Found from the place name | 7,924 | Geocoded in 2024 from EM-DAT's free-text location with OpenStreetMap's geocoder (`notebooks/get_maps_coordinates.ipynb`). |
+| Centre of the affected province or district | 1,684 | The centre of the one administrative unit EM-DAT lists for the event. |
+| Approximate: centre of the *n* affected provinces or districts | 4,425 | The centre of the units EM-DAT lists, weighted by their area. |
 
 **Administrative units** are a country's official subdivisions: level 1 for states, provinces or regions, level 2 for counties or districts. For natural disasters since 2000 (except epidemics), EM-DAT lists the affected units in its `Admin Units` column, by their code in FAO's [Global Administrative Unit Layers](https://en.wikipedia.org/wiki/Global_Administrative_Unit_Layers) (GAUL 2015). The script looks up each unit's shape in EM-DAT's copy of GAUL ([download](https://files.emdat.be/data/gaul_gpkg_and_license.zip), unzipped into `data/source/gaul/`) and takes its centre. Two refinements keep the point on land that was hit: a unit counts from its main landmass (Cape Town's municipality includes islands 1,700 km away), and when the weighted centre of several units falls outside all of them (Sardinia and Sicily average to the sea between them), the spike moves to the affected unit nearest to it.
 

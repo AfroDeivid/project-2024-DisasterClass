@@ -549,7 +549,6 @@ section + section {
 
 .chart-details p {
     margin: 8px 0 0;
-    max-width: 75ch;
 }
 
 .chart-details a {
@@ -651,24 +650,34 @@ section + section {
 }
 
 /* ---------- Spike map ---------- */
+/* The legends column spans only the map and its controls, so the measure
+   select at its foot lines up with the play button; the notes take a row below,
+   as wide as the map. */
 #main-container_spike {
-    display: flex;
-    flex-wrap: wrap; /* lets the source line take a row of its own */
-    gap: 24px;
-    align-items: stretch;
-}
-
-#main-container_spike .chart-source {
-    width: 100%;
-    margin-top: 0; /* the row gap already separates it */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-areas:
+        "map legends"
+        "notes ."
+        "source source";
+    column-gap: 24px;
 }
 
 #main-container_spike #map-and-controls {
+    grid-area: map;
     display: flex;
     flex-direction: column;
-    flex: 1;
     min-width: 0;
     margin: 0;
+}
+
+#main-container_spike #spike-notes {
+    grid-area: notes;
+}
+
+#main-container_spike .chart-source {
+    grid-area: source;
+    margin-top: 24px;
 }
 
 /* The map reads its size once, at load, from this box. */
@@ -686,9 +695,9 @@ section + section {
 }
 
 #main-container_spike #legends {
+    grid-area: legends;
     display: flex;
     flex-direction: column;
-    flex: 0 0 240px;
     padding-left: 24px;
     border-left: 1px solid var(--line);
     font-size: 14px;
@@ -1216,12 +1225,16 @@ footer a {
 @media (max-width: 960px) {
     /* Spike map: legends move under the map */
     #main-container_spike {
-        flex-direction: column;
-        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "map"
+            "legends"
+            "notes"
+            "source";
     }
 
     #main-container_spike #legends {
-        flex: none;
+        margin-top: 20px;
         padding: 20px 0 0;
         border-left: 0;
         border-top: 1px solid var(--line);
