@@ -144,7 +144,7 @@ strong {
     color: var(--ink);
 }
 
-/* "Important Note" paragraphs */
+/* "Note" paragraphs */
 .viz > p.note {
     background: var(--bg-sunken);
     border-left: 3px solid var(--ink);

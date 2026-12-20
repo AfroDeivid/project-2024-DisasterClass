@@ -52,6 +52,7 @@ It prints one line per check and exits with an error if any failed. Run it after
 | `data/source/` | Not in the repository (see [Data](#data)): the raw EM-DAT export (`.xlsx`), the processed full export `emdat_data.csv` and a country code table, which the build and the notebooks read |
 | `scripts/build_site_data.py` | Builds `data/emdat-site.csv`, `data/bubble.json` and `data/sankey.csv` from `data/source/emdat_data.csv` |
 | `scripts/place_events.py` | Decides where each event sits on the spike map (see [below](#how-events-are-placed-on-the-spike-map)) |
+| `scripts/takeaways.py` | Prints the figures behind the hint in each chart's introduction |
 | `scripts/check_page.py` | Checks the page in a headless browser (see [Checking the page](#checking-the-page)) |
 | `notebooks/` | Exploratory data analysis and the geocoding of event locations (pandas, geopy), with the EDA figures |
 | `course/` | The original course deliverables |
@@ -66,7 +67,7 @@ uv run --with shapely python scripts/place_events.py
 uv run python scripts/build_site_data.py
 ```
 
-Both scripts read files in `data/source/` that are not in the repository (see [Data](#data)): the EM-DAT export, its processed copy `emdat_data.csv`, a country code table, and EM-DAT's GAUL boundaries. `place_events.py` decides where each event sits on the spike map and prints a report of what it corrected and dropped (see [below](#how-events-are-placed-on-the-spike-map)). `build_site_data.py` writes the files the page loads. Run both again after changing the data, and the build alone when a chart starts to read a new column (add it to `SITE_COLUMNS` in the script first). For the notebooks, pick the `.venv` that `uv sync` creates as the kernel and run them from the `notebooks/` folder.
+Both scripts read files in `data/source/` that are not in the repository (see [Data](#data)): the EM-DAT export, its processed copy `emdat_data.csv`, a country code table, and EM-DAT's GAUL boundaries. `place_events.py` decides where each event sits on the spike map and prints a report of what it corrected and dropped (see [below](#how-events-are-placed-on-the-spike-map)). `build_site_data.py` writes the files the page loads. Run both again after changing the data, and the build alone when a chart starts to read a new column (add it to `SITE_COLUMNS` in the script first). Each chart's introduction ends with a hint at something to discover in the data: after a data change, run `uv run python scripts/takeaways.py` to check that each pattern still holds. For the notebooks, pick the `.venv` that `uv sync` creates as the kernel and run them from the `notebooks/` folder.
 
 ## Data
 
