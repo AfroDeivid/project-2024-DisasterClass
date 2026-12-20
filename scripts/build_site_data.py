@@ -6,9 +6,9 @@ Reads (local only, not in the repository: see the README):
 - data/source/emdat_data.csv: the processed EM-DAT export.
 - data/source/countries_codes_and_coordinates.csv: each country's average latitude,
   for the Sankey's hemisphere when an event has no coordinates.
-- data/source/admin_unit_centres.csv (from scripts/place_events.py): positions for
-  events without coordinates, at the centre of their EM-DAT admin units. Optional: without
-  it, those events stay off the spike map.
+- data/source/event_positions.csv (from scripts/place_events.py): each event's checked
+  position and how it was placed. Optional: without it, the spike map uses the
+  coordinates in emdat_data.csv as they are, with no Placement.
 
 Writes:
 - data/emdat-site.csv: every row of emdat_data.csv, but only the columns the charts
@@ -36,7 +36,7 @@ SITE_CSV = ROOT / "data" / "emdat-site.csv"
 BUBBLE_JSON = ROOT / "data" / "bubble.json"
 SANKEY_CSV = ROOT / "data" / "sankey.csv"
 COUNTRY_TABLE = ROOT / "data" / "source" / "countries_codes_and_coordinates.csv"
-ADMIN_CENTRES = ROOT / "data" / "source" / "admin_unit_centres.csv"
+POSITIONS = ROOT / "data" / "source" / "event_positions.csv"
 
 DAMAGE = "Total Damage, Adjusted ('000 US$)"
 
@@ -59,6 +59,7 @@ SITE_COLUMNS = [
     "AID Contribution ('000 US$)",
     "Latitude",
     "Longitude",
+    "Placement",  # added by fill_positions: E, C, G or a number of admin units (see place_events.py)
     "Start Year",
     "Start Month",
     "Start Day",
@@ -155,20 +156,23 @@ def build_sankey(rows):
 
 
 def fill_positions(rows):
-    """Coordinates for events that have none, from their admin units' centre."""
-    if not ADMIN_CENTRES.exists():
-        print(f"No {ADMIN_CENTRES.name}: run scripts/place_events.py to place more events on the map")
+    """Positions from place_events.py: every event takes its checked position and its
+    Placement, or none (a position found wrong is dropped)."""
+    if not POSITIONS.exists():
+        print(f"No {POSITIONS.name}: run scripts/place_events.py to check and add positions")
+        for row in rows:
+            row["Placement"] = ""
         return
-    with ADMIN_CENTRES.open(encoding="utf-8", newline="") as f:
-        centres = {r["DisNo."]: r for r in csv.DictReader(f)}
-    filled = 0
+    with POSITIONS.open(encoding="utf-8", newline="") as f:
+        positions = {r["DisNo."]: r for r in csv.DictReader(f)}
     for row in rows:
-        centre = centres.get(row["DisNo."])
-        if centre and optional_number(row["Latitude"]) is None:
-            row["Latitude"], row["Longitude"] = centre["Latitude"], centre["Longitude"]
-            filled += 1
-    located = sum(optional_number(r["Latitude"]) is not None for r in rows)
-    print(f"Positions: {filled} events placed from their admin units; {located / len(rows):.0%} of events located")
+        position = positions.get(row["DisNo."])
+        if position:
+            row["Latitude"], row["Longitude"] = position["Latitude"], position["Longitude"]
+            row["Placement"] = position["Placement"]
+        else:
+            row["Latitude"] = row["Longitude"] = row["Placement"] = ""
+    print(f"Positions: {len(positions)} events located ({len(positions) / len(rows):.0%})")
 
 
 def main():
@@ -176,7 +180,7 @@ def main():
         rows = list(csv.DictReader(f))
     fill_positions(rows)
 
-    missing = [c for c in SITE_COLUMNS if c not in rows[0]]
+    missing = [c for c in SITE_COLUMNS if c not in rows[0] and c != "Placement"]
     if missing:
         raise SystemExit(f"Columns not in {SOURCE.name}: {missing}")
 

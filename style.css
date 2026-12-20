@@ -533,6 +533,29 @@ section + section {
     color: var(--muted);
 }
 
+/* Expandable explanation under a chart ("About the positions") */
+.chart-details {
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.chart-details summary {
+    cursor: pointer;
+    width: fit-content;
+    color: var(--ink-soft);
+}
+
+.chart-details p {
+    margin: 8px 0 0;
+    max-width: 75ch;
+}
+
+.chart-details a {
+    color: inherit;
+}
+
 /* Loading and error messages over a chart panel (src/shared/status.js) */
 .chart-panel.has-status {
     position: relative;

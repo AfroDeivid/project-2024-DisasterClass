@@ -49,10 +49,11 @@ The Python side uses [uv](https://docs.astral.sh/uv/) (Python 3.11):
 
 ```
 uv sync
+uv run --with shapely python scripts/place_events.py
 uv run python scripts/build_site_data.py
 ```
 
-The script needs `data/source/emdat_data.csv`, which is not in the repository (see below). Run it again after changing `data/source/emdat_data.csv`, or when a chart starts to read a new column (add it to `SITE_COLUMNS` in the script first). For the notebooks, pick the `.venv` that `uv sync` creates as the kernel and run them from the `notebooks/` folder.
+Both scripts read files in `data/source/` that are not in the repository (see [Data](#data)): the EM-DAT export, its processed copy `emdat_data.csv`, a country code table, and EM-DAT's GAUL boundaries. `place_events.py` decides where each event sits on the spike map and prints a report of what it corrected and dropped (see [below](#how-events-are-placed-on-the-spike-map)). `build_site_data.py` writes the files the page loads. Run both again after changing the data, and the build alone when a chart starts to read a new column (add it to `SITE_COLUMNS` in the script first). For the notebooks, pick the `.venv` that `uv sync` creates as the kernel and run them from the `notebooks/` folder.
 
 ## Data
 
@@ -60,4 +61,31 @@ The script needs `data/source/emdat_data.csv`, which is not in the repository (s
 
 This follows EM-DAT's [citation policy](https://doc.emdat.be/docs/legal/citation-policy/); the access date is the date of the export the site uses.
 
-The spike map places natural disasters since 2000 that have no coordinates at the centre of the administrative units EM-DAT lists for them (`scripts/place_events.py`, using EM-DAT's GAUL 2015 boundaries from https://files.emdat.be/data/gaul_gpkg_and_license.zip, unzipped into `data/source/gaul/`). Source of Administrative boundaries: The Global Administrative Unit Layers (GAUL) dataset, implemented by FAO within the CountrySTAT and Agricultural Market Information System (AMIS) projects. EM-DAT's license does not allow redistributing the database, so the raw export and the full processed copy are not in this repository. To rebuild, download the export from https://public.emdat.be/ (free account) into `data/source/`. EM-DAT marks events before 2000 as historic, and their records are less complete, so early counts understate how many disasters happened. The export has no inflation-adjusted damage after 2022, the base year of its price index, so the bubble chart ends in 2022.
+EM-DAT's license does not allow redistributing the database, so the raw export and the full processed copy are not in this repository. To rebuild, download the export from https://public.emdat.be/ (free account) into `data/source/`.
+
+EM-DAT marks events before 2000 as historic, and their records are less complete, so early counts understate how many disasters happened. The export has no inflation-adjusted damage after 2022, the base year of its price index, so damage figures stop in 2022 in every chart that shows them.
+
+## How events are placed on the spike map
+
+The spike map needs one point per event, but EM-DAT records where a disaster happened mostly as text, and gives exact coordinates for only 11% of events. `scripts/place_events.py` decides each event's position. Each spike's tooltip ends with a "Position" line that says how it was found:
+
+| Tooltip says | Events | How the position was found |
+|---|---|---|
+| EM-DAT coordinates | 2,716 | EM-DAT's own latitude and longitude. |
+| EM-DAT coordinates, corrected | 28 | EM-DAT's coordinates with an obvious entry error fixed (see the checks below). |
+| found from the place name | 7,924 | Geocoded in 2024 from EM-DAT's free-text location with OpenStreetMap's geocoder (`notebooks/get_maps_coordinates.ipynb`). |
+| centre of the affected province or district | 1,684 | The centre of the one administrative unit EM-DAT lists for the event. |
+| approximate: centre of the *n* affected provinces or districts | 4,425 | The centre of the units EM-DAT lists, weighted by their area. |
+
+**Administrative units** are a country's official subdivisions: level 1 for states, provinces or regions, level 2 for counties or districts. For natural disasters since 2000 (except epidemics), EM-DAT lists the affected units in its `Admin Units` column, by their code in FAO's [Global Administrative Unit Layers](https://en.wikipedia.org/wiki/Global_Administrative_Unit_Layers) (GAUL 2015). The script looks up each unit's shape in EM-DAT's copy of GAUL ([download](https://files.emdat.be/data/gaul_gpkg_and_license.zip), unzipped into `data/source/gaul/`) and takes its centre. Two refinements keep the point on land that was hit: a unit counts from its main landmass (Cape Town's municipality includes islands 1,700 km away), and when the weighted centre of several units falls outside all of them (Sardinia and Sicily average to the sea between them), the spike moves to the affected unit nearest to it.
+
+**Checks.** Every position is compared with the outline of the event's country on the site's map:
+
+- EM-DAT coordinates more than about 1,000 km from the country are tested for an entry error: a missing minus sign (Valparaíso entered at 71.4°E instead of 71.4°W), or latitude and longitude swapped (Jeddah). If a flipped or swapped point lands within about 300 km of the country, it is used. Otherwise the coordinates are dropped: some are garbled, and some are a hazard's origin copied to every country it hit (the 2004 tsunami's Sumatra epicentre on the rows for Tanzania, Kenya or the Maldives).
+- Geocoded positions more than about 300 km outside the country are dropped. These are names matched in the wrong country ("South" for a French event matched New Caledonia's Province Sud).
+- A dropped event is placed at its administrative units if it has any (35 of the 62 dropped), and otherwise left off the map.
+- Countries that no longer exist are checked against everything they covered at the time (the Soviet Union against all fifteen former republics, Sudan with South Sudan), and earthquake epicentres may lie offshore, so the limits are loose. About 140 positions remain 100 to 1,000 km outside their country, mostly offshore epicentres and small islands; the script lists them by country.
+
+**Limits.** The map shows 63% of all events, 53% of the people affected and 31% of the deaths: events before 2000, technological disasters and epidemics often have neither coordinates nor administrative units, and they include the deadliest (the 1931 China floods). A spike marks roughly where a disaster struck, not its extent, and its height is the event's whole toll in that country: EM-DAT does not split figures by province. Some correct positions in overseas territories (Christmas Island, Puerto Rico) are dropped, because the map draws those territories apart from their country.
+
+Source of Administrative boundaries: The Global Administrative Unit Layers (GAUL) dataset, implemented by FAO within the CountrySTAT and Agricultural Market Information System (AMIS) projects.

@@ -3,6 +3,15 @@ import { DisasterPalette } from "../shared/palette.js";
 import { ChartTooltip } from "../shared/tooltip.js";
 import { ChartStatus } from "../shared/status.js";
 
+// How an event's position was found (Placement, from scripts/place_events.py)
+function placementLabel(placement) {
+    if (placement === 'E') return "EM-DAT coordinates";
+    if (placement === 'C') return "EM-DAT coordinates, corrected (a flipped or swapped value)";
+    if (placement === 'G') return "found from the place name";
+    if (placement === '1') return "centre of the affected province or district";
+    return `approximate: centre of the ${placement} affected provinces or districts`;
+}
+
 class SpikeMap {
     constructor(svg_element_id) {
         this.svg_element_id = svg_element_id;
@@ -116,6 +125,7 @@ class SpikeMap {
         d.subgroup = d["Disaster Subgroup"];
         d.type = d["Disaster Type"];
         d.country = d.Country;
+        d.placement = d.Placement;
         // Event name if available
         d.name = d["Event Name"] ? d["Event Name"] : "Not available";
         return d;
@@ -193,6 +203,7 @@ class SpikeMap {
             rows: [
                 ["Date", d3.timeFormat("%Y-%m-%d")(d.date)],
                 ["Event name", d.name],
+                ...(d.placement ? [["Position", placementLabel(d.placement)]] : []),
             ],
         }))
         .style("left", (event.pageX + 10) + "px")  // Slightly offset from cursor
