@@ -52,8 +52,8 @@ Epidemic,January,Northern Hemisphere,266
 Epidemic,January,Southern Hemisphere,102
 Epidemic,February,Northern Hemisphere,66
 Epidemic,February,Southern Hemisphere,31
-Epidemic,March,Northern Hemisphere,77
-Epidemic,March,Southern Hemisphere,24
+Epidemic,March,Northern Hemisphere,76
+Epidemic,March,Southern Hemisphere,25
 Epidemic,April,Northern Hemisphere,66
 Epidemic,April,Southern Hemisphere,21
 Epidemic,May,Northern Hemisphere,63
@@ -96,28 +96,28 @@ Extreme temperature,December,Northern Hemisphere,106
 Extreme temperature,December,Southern Hemisphere,4
 Flood,January,Northern Hemisphere,195
 Flood,January,Southern Hemisphere,252
-Flood,February,Northern Hemisphere,146
-Flood,February,Southern Hemisphere,201
-Flood,March,Northern Hemisphere,216
-Flood,March,Southern Hemisphere,183
-Flood,April,Northern Hemisphere,284
-Flood,April,Southern Hemisphere,137
-Flood,May,Northern Hemisphere,399
-Flood,May,Southern Hemisphere,91
-Flood,June,Northern Hemisphere,546
-Flood,June,Southern Hemisphere,76
-Flood,July,Northern Hemisphere,640
-Flood,July,Southern Hemisphere,53
-Flood,August,Northern Hemisphere,701
-Flood,August,Southern Hemisphere,28
-Flood,September,Northern Hemisphere,464
-Flood,September,Southern Hemisphere,27
-Flood,October,Northern Hemisphere,407
-Flood,October,Southern Hemisphere,66
-Flood,November,Northern Hemisphere,322
-Flood,November,Southern Hemisphere,83
-Flood,December,Northern Hemisphere,231
-Flood,December,Southern Hemisphere,140
+Flood,February,Northern Hemisphere,145
+Flood,February,Southern Hemisphere,202
+Flood,March,Northern Hemisphere,219
+Flood,March,Southern Hemisphere,180
+Flood,April,Northern Hemisphere,280
+Flood,April,Southern Hemisphere,141
+Flood,May,Northern Hemisphere,400
+Flood,May,Southern Hemisphere,90
+Flood,June,Northern Hemisphere,549
+Flood,June,Southern Hemisphere,73
+Flood,July,Northern Hemisphere,642
+Flood,July,Southern Hemisphere,51
+Flood,August,Northern Hemisphere,703
+Flood,August,Southern Hemisphere,26
+Flood,September,Northern Hemisphere,465
+Flood,September,Southern Hemisphere,26
+Flood,October,Northern Hemisphere,408
+Flood,October,Southern Hemisphere,65
+Flood,November,Northern Hemisphere,321
+Flood,November,Southern Hemisphere,84
+Flood,December,Northern Hemisphere,227
+Flood,December,Southern Hemisphere,144
 Fog,December,Northern Hemisphere,1
 Glacial lake outburst flood,February,Northern Hemisphere,1
 Glacial lake outburst flood,April,Northern Hemisphere,1
@@ -173,24 +173,24 @@ Mass movement (wet),May,Northern Hemisphere,42
 Mass movement (wet),May,Southern Hemisphere,19
 Mass movement (wet),June,Northern Hemisphere,60
 Mass movement (wet),June,Southern Hemisphere,6
-Mass movement (wet),July,Northern Hemisphere,85
-Mass movement (wet),July,Southern Hemisphere,3
+Mass movement (wet),July,Northern Hemisphere,86
+Mass movement (wet),July,Southern Hemisphere,2
 Mass movement (wet),August,Northern Hemisphere,66
 Mass movement (wet),August,Southern Hemisphere,4
-Mass movement (wet),September,Northern Hemisphere,54
-Mass movement (wet),September,Southern Hemisphere,5
+Mass movement (wet),September,Northern Hemisphere,55
+Mass movement (wet),September,Southern Hemisphere,4
 Mass movement (wet),October,Northern Hemisphere,43
 Mass movement (wet),October,Southern Hemisphere,13
-Mass movement (wet),November,Northern Hemisphere,40
-Mass movement (wet),November,Southern Hemisphere,11
-Mass movement (wet),December,Northern Hemisphere,38
-Mass movement (wet),December,Southern Hemisphere,22
-Storm,January,Northern Hemisphere,300
-Storm,January,Southern Hemisphere,147
-Storm,February,Northern Hemisphere,211
-Storm,February,Southern Hemisphere,110
-Storm,March,Northern Hemisphere,183
-Storm,March,Southern Hemisphere,89
+Mass movement (wet),November,Northern Hemisphere,41
+Mass movement (wet),November,Southern Hemisphere,10
+Mass movement (wet),December,Northern Hemisphere,37
+Mass movement (wet),December,Southern Hemisphere,23
+Storm,January,Northern Hemisphere,299
+Storm,January,Southern Hemisphere,148
+Storm,February,Northern Hemisphere,209
+Storm,February,Southern Hemisphere,112
+Storm,March,Northern Hemisphere,182
+Storm,March,Southern Hemisphere,90
 Storm,April,Northern Hemisphere,264
 Storm,April,Southern Hemisphere,58
 Storm,May,Northern Hemisphere,324
@@ -217,12 +217,12 @@ Volcanic activity,March,Northern Hemisphere,11
 Volcanic activity,March,Southern Hemisphere,8
 Volcanic activity,April,Northern Hemisphere,14
 Volcanic activity,April,Southern Hemisphere,11
-Volcanic activity,May,Northern Hemisphere,13
-Volcanic activity,May,Southern Hemisphere,13
-Volcanic activity,June,Northern Hemisphere,8
-Volcanic activity,June,Southern Hemisphere,10
-Volcanic activity,July,Northern Hemisphere,15
-Volcanic activity,July,Southern Hemisphere,12
+Volcanic activity,May,Northern Hemisphere,12
+Volcanic activity,May,Southern Hemisphere,14
+Volcanic activity,June,Northern Hemisphere,9
+Volcanic activity,June,Southern Hemisphere,9
+Volcanic activity,July,Northern Hemisphere,16
+Volcanic activity,July,Southern Hemisphere,11
 Volcanic activity,August,Northern Hemisphere,12
 Volcanic activity,August,Southern Hemisphere,7
 Volcanic activity,September,Northern Hemisphere,14
@@ -245,10 +245,10 @@ Wildfire,May,Northern Hemisphere,35
 Wildfire,May,Southern Hemisphere,1
 Wildfire,June,Northern Hemisphere,33
 Wildfire,June,Southern Hemisphere,2
-Wildfire,July,Northern Hemisphere,92
-Wildfire,July,Southern Hemisphere,3
-Wildfire,August,Northern Hemisphere,60
-Wildfire,August,Southern Hemisphere,12
+Wildfire,July,Northern Hemisphere,91
+Wildfire,July,Southern Hemisphere,4
+Wildfire,August,Northern Hemisphere,58
+Wildfire,August,Southern Hemisphere,14
 Wildfire,September,Northern Hemisphere,20
 Wildfire,September,Southern Hemisphere,15
 Wildfire,October,Northern Hemisphere,24

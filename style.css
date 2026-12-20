@@ -524,8 +524,9 @@ section + section {
     color: inherit;
 }
 
-/* Note shown when the chosen measure has no data in the last years (set by the chart) */
-.measure-note {
+/* Notes about gaps in the data, filled in by the chart: events without a location,
+   a measure with no data in the last years */
+.chart-note {
     margin: 12px 0 0;
     font-size: 0.8125rem;
     line-height: 1.5;

@@ -83,6 +83,7 @@ class SpikeMap {
         ChartStatus.clear(panel);
 
         this.map = mapData;
+        this.updateLocationNote(data);
         this.rawData = data.filter(d => 
             d.Latitude && d.Longitude && // Checks if latitude and longitude exist and are truthy
             d.Latitude.toLowerCase() !== 'none' && d.Longitude.toLowerCase() !== 'none' && // Exclude 'None' values
@@ -406,6 +407,27 @@ class SpikeMap {
 
         this.updateCurrentYearLabel(minDate.getFullYear());
         this.updateMeasureNote(maxDate.getFullYear());
+    }
+
+    // Not every event has a position, so the map leaves some out. EM-DAT gives exact
+    // coordinates for few events; the others were geocoded from their place names or, for
+    // natural disasters since 2000, placed at the centre of the provinces EM-DAT lists
+    // (scripts/place_events.py). Say how much of the total the map holds.
+    updateLocationNote(rows) {
+        const located = d => d.Latitude !== '' && d.Longitude !== ''
+            && !isNaN(parseFloat(d.Latitude)) && !isNaN(parseFloat(d.Longitude));
+        const percent = x => `${Math.round(x * 100)}%`;
+        const placed = rows.filter(located);
+        const share = column => d3.sum(placed, d => +d[column] || 0) / d3.sum(rows, d => +d[column] || 0);
+
+        const note = document.getElementById('spike-location-note');
+        note.textContent = `The map shows ${percent(placed.length / rows.length)} of the disasters `
+            + `(${ChartTooltip.number(placed.length)} of ${ChartTooltip.number(rows.length)}): those with a position. `
+            + `Natural disasters since 2000 sit at the centre of the provinces EM-DAT lists for them; `
+            + `older, technological and epidemic events often have none and are missing. `
+            + `The map holds ${percent(share("Total Affected"))} of all people affected `
+            + `and ${percent(share("Total Deaths"))} of all deaths.`;
+        note.hidden = false;
     }
 
     // A measure can stop before the rest of the data (inflation-adjusted damage ends in
