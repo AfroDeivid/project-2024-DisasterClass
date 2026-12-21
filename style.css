@@ -937,13 +937,14 @@ section + section {
     color: var(--muted);
 }
 
-/* status dot: hollow when off, filled when on (decorative) */
+/* status dot in the disaster type's colour (set by sankey.js as --dot):
+   hollow when off, filled when on, so the chips double as the legend */
 #sankey-diagram .checkbox-label::before {
     content: "";
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    border: 1.5px solid currentColor;
+    border: 2px solid var(--dot, currentColor);
     transition: background-color 0.2s;
 }
 
@@ -958,7 +959,7 @@ section + section {
 }
 
 #sankey-diagram .checkbox-button:checked + .checkbox-label::before {
-    background-color: currentColor;
+    background-color: var(--dot, currentColor);
 }
 
 #sankey-diagram .radio-label {
@@ -983,11 +984,10 @@ section + section {
     outline-offset: 2px;
 }
 
-/* The diagram has a viewBox: it scales down, but not below a readable
-   minimum on phones, where it scrolls sideways instead. */
+/* The diagram scales with its viewBox; below 640 px sankey.js draws a
+   narrower version (.is-compact) instead of letting it shrink further. */
 #sankey-diagram #chart-sankey {
     margin-top: 16px;
-    overflow-x: auto;
 }
 
 #sankey-diagram #chart-sankey svg {
@@ -995,8 +995,63 @@ section + section {
     width: 100%;
     height: auto;
     max-width: 960px;
-    min-width: 600px;
     margin: 0 auto;
+}
+
+#sankey-diagram #chart-sankey text {
+    font-family: var(--font-sans);
+    fill: var(--ink);
+}
+
+#sankey-diagram #chart-sankey .node-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#sankey-diagram #chart-sankey .node-month .node-name {
+    font-size: 13px;
+    font-weight: 400;
+    fill: var(--muted);
+}
+
+#sankey-diagram #chart-sankey .node-count {
+    font-size: 12px;
+    fill: var(--muted);
+}
+
+/* The compact drawing is scaled down more on a phone: larger text in its units */
+#sankey-diagram #chart-sankey .is-compact .node-name {
+    font-size: 17px;
+}
+
+#sankey-diagram #chart-sankey .is-compact .node-month .node-name {
+    font-size: 16px;
+}
+
+#sankey-diagram #chart-sankey .is-compact .node-count {
+    font-size: 14px;
+}
+
+/* Month bars: the palette's neutral, lightened so the coloured bands lead */
+#sankey-diagram #chart-sankey .node-month rect {
+    fill-opacity: 0.35;
+}
+
+#sankey-diagram #chart-sankey .node {
+    cursor: default;
+}
+
+#sankey-diagram #chart-sankey .links path {
+    stroke-opacity: 0.4;
+    transition: stroke-opacity 0.15s;
+}
+
+#sankey-diagram #chart-sankey .links path.is-faded {
+    stroke-opacity: 0.3;   /* still readable, so the highlighted bands can be compared with the rest */
+}
+
+#sankey-diagram #chart-sankey .links path.is-active {
+    stroke-opacity: 0.75;
 }
 
 #sankey-diagram #tooltip-sankey {

@@ -145,6 +145,11 @@ def check_sankey(page, c):
     south = count(page, "#chart-sankey .links path")
     c.check("flows drawn (southern hemisphere)", south > 0, f"{south} flows")
     page.click('label[for="northern"]')
+    page.wait_for_timeout(600)
+    page.locator("#chart-sankey .node-type rect").first.hover()
+    faded = count(page, "#chart-sankey .links path.is-faded")
+    c.check("hovering a type fades the other flows", faded > 0, f"{faded} faded")
+    page.mouse.move(0, 0)
 
 
 def check_choropleth(page, c):
@@ -215,6 +220,21 @@ def check_phone(browser, url, c, screenshots):
     wait_loaded(page)
     overflow = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
     c.check("no sideways scrolling", overflow <= 0, f"{overflow} px too wide")
+    # The Sankey's compact drawing must keep every label inside the chart, and apart
+    outside, overlaps = page.evaluate(
+        """() => {
+            const svg = document.querySelector('#chart-sankey svg'), r = svg.getBoundingClientRect();
+            const boxes = [...svg.querySelectorAll('text')].map(t => [t.textContent, t.getBoundingClientRect()]);
+            const outside = boxes.filter(([, b]) => b.left < r.left - 1 || b.right > r.right + 1).map(([s]) => s);
+            const overlaps = [];
+            boxes.forEach(([s, a], i) => boxes.slice(i + 1).forEach(([t, b]) => {
+                if (a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(s + ' / ' + t);
+            }));
+            return [outside, overlaps];
+        }"""
+    )
+    c.check("Sankey labels inside the chart", not outside, ", ".join(outside))
+    c.check("Sankey labels do not overlap", not overlaps, ", ".join(overlaps))
     c.check("no console error", not errors, "; ".join(errors[:3]))
     if screenshots:
         page.screenshot(path=str(screenshots / "page-400.png"), full_page=True)
