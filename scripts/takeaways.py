@@ -67,6 +67,11 @@ def main():
     print("  damage by subtype:", shares(summed(race, "Disaster Subtype", DAMAGE), top=3))
     print("  damage by country:", shares(summed(race, "Country", DAMAGE), top=3))
     print("  deaths by country:", shares(summed(race, "Country", "Total Deaths"), top=3))
+    # The note under the race chart: how often damage is recorded at all, by region
+    recorded = {region: sum(1 for r in race if r["Region"] == region and r[DAMAGE] != "")
+                        / sum(1 for r in race if r["Region"] == region)
+                for region in sorted({r["Region"] for r in race})}
+    print("  events with a damage figure:", ", ".join(f"{k} {v:.0%}" for k, v in recorded.items()))
 
     print("Sankey: the three months with the most starts")
     with (DATA / "sankey.csv").open(encoding="utf-8", newline="") as f:
